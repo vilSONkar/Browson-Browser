@@ -64,7 +64,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clipToBounds
-import com.example.ui.theme.browsonBackdropBlur
+import com.example.ui.theme.BLUR_UI_OPACITY
+import com.example.ui.theme.browsonFrostBlurLayer
+import com.example.ui.theme.browsonFrostBorder
 import com.example.ui.theme.frostedSurface
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.ColumnScope
@@ -549,8 +551,8 @@ fun BouncyButton(
     val appTheme = LocalAppTheme.current
     val resolvedColors = if (appTheme.allowBlur) {
         colors.copy(
-            containerColor = colors.containerColor.frostedSurface(enabled = true, alphaFactor = 0.90f),
-            disabledContainerColor = colors.disabledContainerColor.frostedSurface(enabled = true, alphaFactor = 0.90f)
+            containerColor = colors.containerColor.frostedSurface(enabled = true, alphaFactor = BLUR_UI_OPACITY),
+            disabledContainerColor = colors.disabledContainerColor.frostedSurface(enabled = true, alphaFactor = BLUR_UI_OPACITY)
         )
     } else {
         colors
@@ -614,8 +616,8 @@ fun BouncyOutlinedButton(
     val appTheme = LocalAppTheme.current
     val resolvedColors = if (appTheme.allowBlur) {
         colors.copy(
-            containerColor = colors.containerColor.frostedSurface(enabled = true, alphaFactor = 0.90f),
-            disabledContainerColor = colors.disabledContainerColor.frostedSurface(enabled = true, alphaFactor = 0.90f)
+            containerColor = colors.containerColor.frostedSurface(enabled = true, alphaFactor = BLUR_UI_OPACITY),
+            disabledContainerColor = colors.disabledContainerColor.frostedSurface(enabled = true, alphaFactor = BLUR_UI_OPACITY)
         )
     } else {
         colors
@@ -694,8 +696,14 @@ fun SquareIconButton(
             Box(
                 modifier = Modifier
                     .matchParentSize()
-                    .browsonBackdropBlur(enabled = true, radius = 10.dp)
-                    .background(bgColor.frostedSurface(enabled = true, alphaFactor = 0.90f))
+                    .browsonFrostBlurLayer(
+                        baseColor = bgColor,
+                        shape = corner,
+                        enabled = true,
+                        radius = 12.dp,
+                        alphaFactor = BLUR_UI_OPACITY,
+                        isDark = appTheme.isDark
+                    )
             )
         }
         Icon(
@@ -734,17 +742,17 @@ fun LiteTopAppBar(
             )
     ) {
     if (appTheme.allowBlur) {
-        val frostedBrush = appTheme.uiGradientFrostedBarBrush(enabled = true, alphaFactor = 0.90f)
+        val frostedBrush = appTheme.uiGradientFrostedBarBrush(enabled = true, alphaFactor = BLUR_UI_OPACITY)
         Box(
             modifier = Modifier
                 .matchParentSize()
-                .browsonBackdropBlur(enabled = true, radius = 16.dp)
-                .then(
-                    if (frostedBrush != null) {
-                        Modifier.background(frostedBrush)
-                    } else {
-                        Modifier.background(appTheme.topBarBg.frostedSurface(enabled = true, alphaFactor = 0.90f))
-                    }
+                .browsonFrostBlurLayer(
+                    baseColor = appTheme.topBarBg,
+                    enabled = true,
+                    radius = 16.dp,
+                    alphaFactor = BLUR_UI_OPACITY,
+                    isDark = appTheme.isDark,
+                    brushOverride = frostedBrush
                 )
         )
     }
@@ -947,8 +955,8 @@ fun BrowsonDropdownMenu(
     if (!expanded) return
     val appTheme = LocalAppTheme.current
     val density = LocalDensity.current
-    val resolvedContainerColor = containerColor ?: appTheme.surface.frostedSurface(appTheme.allowBlur, 0.90f)
-    val gradientMenuBrush = appTheme.uiGradientFrostedMenuBrush(enabled = appTheme.allowBlur, alphaFactor = 0.90f)
+    val resolvedContainerColor = containerColor ?: appTheme.surface.frostedSurface(appTheme.allowBlur, BLUR_UI_OPACITY)
+    val gradientMenuBrush = appTheme.uiGradientFrostedMenuBrush(enabled = appTheme.allowBlur, alphaFactor = BLUR_UI_OPACITY)
     val menuShape = MaterialTheme.shapes.extraSmall
     val offsetX = with(density) { offset.x.roundToPx() }
     val offsetY = with(density) { offset.y.roundToPx() }
@@ -1003,7 +1011,7 @@ fun BrowsonDropdownMenu(
         Surface(
             shape = menuShape,
             color = if (gradientMenuBrush != null || appTheme.allowBlur) Color.Transparent else resolvedContainerColor,
-            border = if (gradientMenuBrush != null || appTheme.allowBlur) null else border,
+            border = if (appTheme.allowBlur) browsonFrostBorder(isDark = appTheme.isDark) else if (gradientMenuBrush != null) null else border,
             shadowElevation = 0.dp,
             tonalElevation = 0.dp,
             modifier = modifier
@@ -1021,13 +1029,14 @@ fun BrowsonDropdownMenu(
                     Box(
                         modifier = Modifier
                             .matchParentSize()
-                            .browsonBackdropBlur(enabled = true, radius = 16.dp)
-                            .then(
-                                if (gradientMenuBrush != null) {
-                                    Modifier.background(gradientMenuBrush)
-                                } else {
-                                    Modifier.background(resolvedContainerColor)
-                                }
+                            .browsonFrostBlurLayer(
+                                baseColor = containerColor ?: appTheme.surface,
+                                shape = menuShape,
+                                enabled = true,
+                                radius = 16.dp,
+                                alphaFactor = BLUR_UI_OPACITY,
+                                isDark = appTheme.isDark,
+                                brushOverride = gradientMenuBrush
                             )
                     )
                 }

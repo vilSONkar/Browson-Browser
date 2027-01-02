@@ -61,8 +61,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import com.example.ui.theme.browsonBackdropBlur
-import com.example.ui.theme.frostedSurface
+import com.example.ui.theme.BLUR_UI_OPACITY
+import com.example.ui.theme.browsonFrostBlurLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -994,17 +994,17 @@ fun SettingsScreen(
                                 )
                         ) {
                             if (appTheme.allowBlur) {
-                                val frostedDetailBar = appTheme.uiGradientFrostedBarBrush(enabled = true, alphaFactor = 0.90f)
+                                val frostedDetailBar = appTheme.uiGradientFrostedBarBrush(enabled = true, alphaFactor = BLUR_UI_OPACITY)
                                 Box(
                                     modifier = Modifier
                                         .matchParentSize()
-                                        .browsonBackdropBlur(enabled = true, radius = 16.dp)
-                                        .then(
-                                            if (frostedDetailBar != null) {
-                                                Modifier.background(frostedDetailBar)
-                                            } else {
-                                                Modifier.background(appTheme.topBarBg.frostedSurface(enabled = true, alphaFactor = 0.90f))
-                                            }
+                                        .browsonFrostBlurLayer(
+                                            baseColor = appTheme.topBarBg,
+                                            enabled = true,
+                                            radius = 16.dp,
+                                            alphaFactor = BLUR_UI_OPACITY,
+                                            isDark = appTheme.isDark,
+                                            brushOverride = frostedDetailBar
                                         )
                                 )
                             }

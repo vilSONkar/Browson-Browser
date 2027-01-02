@@ -17,6 +17,8 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
@@ -36,8 +38,10 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.BlurredEdgeTreatment
 import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
@@ -910,12 +914,12 @@ fun Modifier.browsonBackdropBlur(
     enabled: Boolean,
     radius: Dp = 14.dp
 ): Modifier = if (enabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-    this.blur(radius = radius, edgeTreatment = BlurredEdgeTreatment.Unbounded)
+    this.blur(radius = radius, edgeTreatment = BlurredEdgeTreatment.Rectangle)
 } else {
     this
 }
 
-const val BLUR_UI_OPACITY: Float = 0.90f
+const val BLUR_UI_OPACITY: Float = 0.80f
 
 /**
  * Returns a frosted translucent tint when Blur UI is enabled so layers softly blend on all API
@@ -925,4 +929,57 @@ fun Color.frostedSurface(
     enabled: Boolean,
     alphaFactor: Float = BLUR_UI_OPACITY
 ): Color = if (enabled) this.copy(alpha = (this.alpha * alphaFactor).coerceIn(0f, 1f)) else this
+
+/**
+ * Combines real backdrop blur (API 31+), an 80% frosted tint (or frosted gradient brush), and a
+ * subtle vertical frost sheen gradient so every frosted surface renders frost + blur together.
+ * Always apply to a sibling background layer behind content — never around text or icons.
+ */
+fun Modifier.browsonFrostBlurLayer(
+    baseColor: Color,
+    shape: Shape? = null,
+    enabled: Boolean = true,
+    radius: Dp = 16.dp,
+    alphaFactor: Float = BLUR_UI_OPACITY,
+    isDark: Boolean = true,
+    brushOverride: Brush? = null
+): Modifier {
+    if (!enabled) return this
+    val frostSheen = Brush.verticalGradient(
+        colors = if (isDark) {
+            listOf(
+                Color.White.copy(alpha = 0.12f),
+                Color.White.copy(alpha = 0.04f),
+                Color.Black.copy(alpha = 0.06f)
+            )
+        } else {
+            listOf(
+                Color.White.copy(alpha = 0.44f),
+                Color.White.copy(alpha = 0.16f),
+                Color.White.copy(alpha = 0.04f)
+            )
+        }
+    )
+    return this
+        .then(if (shape != null) Modifier.clip(shape) else Modifier)
+        .browsonBackdropBlur(enabled = true, radius = radius)
+        .then(
+            if (brushOverride != null) {
+                Modifier.background(brushOverride)
+            } else {
+                Modifier.background(baseColor.frostedSurface(enabled = true, alphaFactor = alphaFactor))
+            }
+        )
+        .background(frostSheen)
+}
+
+/**
+ * Subtle specular border that completes the frost + blur glass appearance.
+ */
+fun browsonFrostBorder(isDark: Boolean, width: Dp = 0.75.dp): BorderStroke =
+    BorderStroke(
+        width = width,
+        color = if (isDark) Color.White.copy(alpha = 0.16f) else Color.White.copy(alpha = 0.62f)
+    )
+
 

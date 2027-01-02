@@ -87,6 +87,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -158,8 +159,11 @@ import com.example.ui.components.TabletTabStrip
 import com.example.ui.components.TabsBottomSheet
 import com.example.ui.components.computeWindowWidthClass
 import com.example.ui.components.shouldShowTabletTabStrip
+import com.example.ui.theme.BLUR_UI_OPACITY
 import com.example.ui.theme.BrowsonTheme
 import com.example.ui.theme.LocalAppTheme
+import com.example.ui.theme.browsonFrostBlurLayer
+import com.example.ui.theme.browsonFrostBorder
 import com.example.webview.SystemWebViewEngine
 import com.example.webview.TabWebViewPool
 import java.io.File
@@ -2196,51 +2200,67 @@ class MainActivity : FragmentActivity() {
                             exit = appTheme.popupExitTransition(110)
                         ) {
                             uiState.downloadNotificationPill?.let { pill ->
+                                val statusPillShape = RoundedCornerShape(999.dp)
                                 Surface(
-                                    color = appTheme.surfaceVariant.copy(alpha = 0.96f),
-                                    shape = RoundedCornerShape(999.dp),
-                                    border = BorderStroke(
-                                        1.dp,
-                                        if (pill.isError) MaterialTheme.colorScheme.error.copy(alpha = 0.5f)
-                                        else appTheme.cardBorder
-                                    ),
-                                    tonalElevation = 2.dp,
+                                    color = Color.Transparent,
+                                    shape = statusPillShape,
+                                    border = if (pill.isError) {
+                                        BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.55f))
+                                    } else {
+                                        browsonFrostBorder(isDark = appTheme.isDark)
+                                    },
+                                    tonalElevation = 0.dp,
                                     shadowElevation = 4.dp,
                                     modifier = Modifier
                                         .wrapContentWidth()
                                         .heightIn(min = 38.dp)
+                                        .clip(statusPillShape)
                                         .testTag("download_status_pill")
                                 ) {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                        modifier = Modifier.padding(start = 14.dp, end = 4.dp, top = 4.dp, bottom = 4.dp)
-                                    ) {
-                                        Text(
-                                            text = pill.message,
-                                            fontSize = 14.sp,
-                                            fontWeight = FontWeight.Medium,
-                                            color = if (pill.isError) MaterialTheme.colorScheme.error else appTheme.onSurface,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                        if (pill.showViewButton) {
-                                            TextButton(
-                                                onClick = {
-                                                    viewModel.dismissDownloadNotificationPill()
-                                                    viewModel.openDownloadScreen()
-                                                },
-                                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
-                                                modifier = Modifier
-                                                    .height(32.dp)
-                                                    .testTag("download_status_pill_view_btn")
-                                            ) {
-                                                Text(
-                                                    text = "View",
-                                                    fontSize = 14.sp,
-                                                    fontWeight = FontWeight.Bold,
-                                                    color = appTheme.primary
+                                    Box {
+                                        Box(
+                                            modifier = Modifier
+                                                .matchParentSize()
+                                                .browsonFrostBlurLayer(
+                                                    baseColor = appTheme.surfaceVariant,
+                                                    shape = statusPillShape,
+                                                    enabled = true,
+                                                    radius = 16.dp,
+                                                    alphaFactor = BLUR_UI_OPACITY,
+                                                    isDark = appTheme.isDark
                                                 )
+                                        )
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                            modifier = Modifier.padding(start = 14.dp, end = 4.dp, top = 4.dp, bottom = 4.dp)
+                                        ) {
+                                            Text(
+                                                text = pill.message,
+                                                fontSize = 14.sp,
+                                                fontWeight = FontWeight.Medium,
+                                                color = if (pill.isError) MaterialTheme.colorScheme.error else appTheme.onSurface,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                            if (pill.showViewButton) {
+                                                TextButton(
+                                                    onClick = {
+                                                        viewModel.dismissDownloadNotificationPill()
+                                                        viewModel.openDownloadScreen()
+                                                    },
+                                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
+                                                    modifier = Modifier
+                                                        .height(32.dp)
+                                                        .testTag("download_status_pill_view_btn")
+                                                ) {
+                                                    Text(
+                                                        text = "View",
+                                                        fontSize = 14.sp,
+                                                        fontWeight = FontWeight.Bold,
+                                                        color = appTheme.primary
+                                                    )
+                                                }
                                             }
                                         }
                                     }
@@ -2254,26 +2274,42 @@ class MainActivity : FragmentActivity() {
                             exit = appTheme.popupExitTransition(110)
                         ) {
                             toolStatusPillMessage?.let { msg ->
+                                val toolPillShape = RoundedCornerShape(999.dp)
                                 Surface(
-                                    color = appTheme.surfaceVariant.copy(alpha = 0.96f),
-                                    shape = RoundedCornerShape(999.dp),
-                                    border = BorderStroke(1.dp, appTheme.cardBorder),
-                                    tonalElevation = 2.dp,
+                                    color = Color.Transparent,
+                                    shape = toolPillShape,
+                                    border = browsonFrostBorder(isDark = appTheme.isDark),
+                                    tonalElevation = 0.dp,
                                     shadowElevation = 4.dp,
                                     modifier = Modifier
                                         .wrapContentWidth()
                                         .heightIn(min = 28.dp)
+                                        .clip(toolPillShape)
                                         .testTag("tool_status_pill")
                                 ) {
-                                    Text(
-                                        text = msg,
-                                        fontSize = 11.sp,
-                                        fontWeight = FontWeight.Medium,
-                                        color = appTheme.onSurface,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
-                                    )
+                                    Box {
+                                        Box(
+                                            modifier = Modifier
+                                                .matchParentSize()
+                                                .browsonFrostBlurLayer(
+                                                    baseColor = appTheme.surfaceVariant,
+                                                    shape = toolPillShape,
+                                                    enabled = true,
+                                                    radius = 16.dp,
+                                                    alphaFactor = BLUR_UI_OPACITY,
+                                                    isDark = appTheme.isDark
+                                                )
+                                        )
+                                        Text(
+                                            text = msg,
+                                            fontSize = 11.sp,
+                                            fontWeight = FontWeight.Medium,
+                                            color = appTheme.onSurface,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                                        )
+                                    }
                                 }
                             }
                         }

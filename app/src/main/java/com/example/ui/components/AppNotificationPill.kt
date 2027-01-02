@@ -26,9 +26,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.ui.theme.BLUR_UI_OPACITY
 import com.example.ui.theme.LocalAppTheme
-import com.example.ui.theme.browsonBackdropBlur
-import com.example.ui.theme.frostedSurface
+import com.example.ui.theme.browsonFrostBlurLayer
+import com.example.ui.theme.browsonFrostBorder
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -94,33 +95,36 @@ fun GlobalStatusNotificationPill(
         pill?.let { data ->
             val scale = data.sizeScale.coerceIn(1f, 1.5f)
             val pillShape = RoundedCornerShape(999.dp)
-            val pillBaseColor = appTheme.surfaceVariant.copy(alpha = 0.96f)
-            val useCleanPill = appTheme.allowBlur || appTheme.hasExplicitUiGradient
+            val pillBaseColor = appTheme.surfaceVariant
             Surface(
-                color = if (appTheme.allowBlur) Color.Transparent else pillBaseColor,
+                color = Color.Transparent,
                 shape = pillShape,
-                border = if (useCleanPill) null else BorderStroke(
-                    1.dp,
-                    if (data.isError) MaterialTheme.colorScheme.error.copy(alpha = 0.5f)
-                    else appTheme.cardBorder
-                ),
-                tonalElevation = if (useCleanPill) 0.dp else 2.dp,
-                shadowElevation = if (useCleanPill) 0.dp else 4.dp,
+                border = if (data.isError) {
+                    BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.55f))
+                } else {
+                    browsonFrostBorder(isDark = appTheme.isDark)
+                },
+                tonalElevation = 0.dp,
+                shadowElevation = 4.dp,
                 modifier = Modifier
                     .wrapContentWidth()
                     .heightIn(min = (30f * scale).dp)
+                    .clip(pillShape)
                     .testTag("app_notification_pill")
             ) {
                 Box {
-                if (appTheme.allowBlur) {
                     Box(
                         modifier = Modifier
                             .matchParentSize()
-                            .clip(pillShape)
-                            .browsonBackdropBlur(enabled = true, radius = 14.dp)
-                            .background(pillBaseColor.frostedSurface(enabled = true, alphaFactor = 0.90f))
+                            .browsonFrostBlurLayer(
+                                baseColor = pillBaseColor,
+                                shape = pillShape,
+                                enabled = true,
+                                radius = 16.dp,
+                                alphaFactor = BLUR_UI_OPACITY,
+                                isDark = appTheme.isDark
+                            )
                     )
-                }
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy((4f * scale).dp),

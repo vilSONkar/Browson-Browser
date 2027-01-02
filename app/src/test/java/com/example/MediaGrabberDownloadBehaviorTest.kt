@@ -64,9 +64,9 @@ class MediaGrabberDownloadBehaviorTest {
     }
 
     @Test
-    fun `blur ui default opacity is 90 percent`() {
-        assertEquals(0.90f, BLUR_UI_OPACITY, 0.0001f)
-        assertEquals(0.90f, Color.White.frostedSurface(enabled = true).alpha, 0.005f)
+    fun `blur ui default opacity is 80 percent`() {
+        assertEquals(0.80f, BLUR_UI_OPACITY, 0.0001f)
+        assertEquals(0.80f, Color.White.frostedSurface(enabled = true).alpha, 0.005f)
         assertEquals(1.0f, Color.White.frostedSurface(enabled = false).alpha, 0.0001f)
     }
 

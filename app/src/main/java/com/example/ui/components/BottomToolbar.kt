@@ -4,7 +4,9 @@ import android.graphics.Bitmap
 import android.os.Build
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
-import com.example.ui.theme.browsonBackdropBlur
+import com.example.ui.theme.BLUR_UI_OPACITY
+import com.example.ui.theme.browsonFrostBlurLayer
+import com.example.ui.theme.browsonFrostBorder
 import com.example.ui.theme.frostedSurface
 import com.example.ui.theme.rememberThemeAwareColor
 import androidx.compose.foundation.BorderStroke
@@ -311,19 +313,27 @@ fun BottomToolbar(
                         .clipToBounds()
                 ) {
                     val frostedBarBrush = if (useGradientBackdrop) {
-                        appTheme.uiGradientFrostedBarBrush(enabled = appTheme.allowBlur, alphaFactor = 0.90f)
+                        appTheme.uiGradientFrostedBarBrush(enabled = appTheme.allowBlur, alphaFactor = BLUR_UI_OPACITY)
                     } else {
                         null
                     }
                     Box(
                         modifier = Modifier
                             .matchParentSize()
-                            .browsonBackdropBlur(enabled = appTheme.allowBlur, radius = 14.dp)
                             .then(
-                                if (frostedBarBrush != null) {
+                                if (appTheme.allowBlur) {
+                                    Modifier.browsonFrostBlurLayer(
+                                        baseColor = backdropColor,
+                                        enabled = true,
+                                        radius = 16.dp,
+                                        alphaFactor = BLUR_UI_OPACITY,
+                                        isDark = appTheme.isDark,
+                                        brushOverride = frostedBarBrush
+                                    )
+                                } else if (frostedBarBrush != null) {
                                     Modifier.background(frostedBarBrush)
                                 } else {
-                                    Modifier.background(backdropColor.frostedSurface(enabled = appTheme.allowBlur, alphaFactor = 0.90f))
+                                    Modifier.background(backdropColor)
                                 }
                             )
                     )
@@ -517,44 +527,60 @@ fun ClosedTabUndoPill(
         exit = appTheme.popupExitTransition(120),
         modifier = modifier
     ) {
+        val undoPillShape = RoundedCornerShape(999.dp)
         Surface(
-            color = appTheme.surfaceVariant,
-            shape = RoundedCornerShape(999.dp),
-            border = BorderStroke(1.dp, appTheme.cardBorder),
-            tonalElevation = 2.dp,
+            color = Color.Transparent,
+            shape = undoPillShape,
+            border = browsonFrostBorder(isDark = appTheme.isDark),
+            tonalElevation = 0.dp,
             shadowElevation = 4.dp,
             modifier = Modifier
                 .wrapContentWidth()
                 .height(35.dp)
+                .clip(undoPillShape)
                 .testTag("toolbar_closed_tab_undo_pill")
         ) {
-            Row(
-                modifier = Modifier
-                    .wrapContentWidth()
-                    .padding(start = 14.dp, end = 5.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Text(
-                    text = "Tab closed",
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = appTheme.onSurface,
-                    maxLines = 1
-                )
-                BouncyTextButton(
-                    onClick = onUndo,
-                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
+            Box {
+                Box(
                     modifier = Modifier
-                        .height(29.dp)
-                        .testTag("toolbar_closed_tab_undo_btn")
+                        .matchParentSize()
+                        .browsonFrostBlurLayer(
+                            baseColor = appTheme.surfaceVariant,
+                            shape = undoPillShape,
+                            enabled = true,
+                            radius = 16.dp,
+                            alphaFactor = BLUR_UI_OPACITY,
+                            isDark = appTheme.isDark
+                        )
+                )
+                Row(
+                    modifier = Modifier
+                        .wrapContentWidth()
+                        .padding(start = 14.dp, end = 5.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
-                        text = "Undo",
+                        text = "Tab closed",
                         fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = appTheme.primary
+                        fontWeight = FontWeight.Medium,
+                        color = appTheme.onSurface,
+                        maxLines = 1
                     )
+                    BouncyTextButton(
+                        onClick = onUndo,
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
+                        modifier = Modifier
+                            .height(29.dp)
+                            .testTag("toolbar_closed_tab_undo_btn")
+                    ) {
+                        Text(
+                            text = "Undo",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = appTheme.primary
+                        )
+                    }
                 }
             }
         }

@@ -52,9 +52,10 @@ import androidx.compose.ui.unit.sp
 import com.example.downloads.BrowserDownloadManager
 import com.example.model.DownloadItem
 import com.example.model.DownloadStatus
+import com.example.ui.theme.BLUR_UI_OPACITY
 import com.example.ui.theme.LocalAppTheme
-import com.example.ui.theme.browsonBackdropBlur
-import com.example.ui.theme.frostedSurface
+import com.example.ui.theme.browsonFrostBlurLayer
+import com.example.ui.theme.browsonFrostBorder
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
@@ -161,14 +162,13 @@ fun FloatingDownloadProgressPill(
             }
 
             val pillShape = RoundedCornerShape(20.dp)
-            val pillBaseColor = appTheme.surfaceVariant.copy(alpha = 0.97f)
-            val useCleanPill = appTheme.allowBlur || appTheme.hasExplicitUiGradient
+            val pillBaseColor = appTheme.surfaceVariant
             Surface(
                 shape = pillShape,
-                color = if (appTheme.allowBlur) Color.Transparent else pillBaseColor,
-                border = if (useCleanPill) null else BorderStroke(1.dp, appTheme.cardBorder),
-                tonalElevation = if (useCleanPill) 0.dp else 3.dp,
-                shadowElevation = if (useCleanPill) 0.dp else 6.dp,
+                color = Color.Transparent,
+                border = browsonFrostBorder(isDark = appTheme.isDark),
+                tonalElevation = 0.dp,
+                shadowElevation = 6.dp,
                 modifier = Modifier
                     .widthIn(max = 420.dp)
                     .fillMaxWidth()
@@ -203,15 +203,18 @@ fun FloatingDownloadProgressPill(
                     .testTag("inline_download_progress_pill")
             ) {
                 Box(modifier = Modifier.fillMaxWidth()) {
-                if (appTheme.allowBlur) {
                     Box(
                         modifier = Modifier
                             .matchParentSize()
-                            .clip(pillShape)
-                            .browsonBackdropBlur(enabled = true, radius = 14.dp)
-                            .background(pillBaseColor.frostedSurface(enabled = true, alphaFactor = 0.90f))
+                            .browsonFrostBlurLayer(
+                                baseColor = pillBaseColor,
+                                shape = pillShape,
+                                enabled = true,
+                                radius = 16.dp,
+                                alphaFactor = BLUR_UI_OPACITY,
+                                isDark = appTheme.isDark
+                            )
                     )
-                }
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),

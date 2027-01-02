@@ -26,8 +26,8 @@ import android.widget.FrameLayout
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import com.example.ui.theme.browsonBackdropBlur
-import com.example.ui.theme.frostedSurface
+import com.example.ui.theme.BLUR_UI_OPACITY
+import com.example.ui.theme.browsonFrostBlurLayer
 import com.example.ui.theme.rememberThemeAwareColor
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
@@ -2757,20 +2757,20 @@ fun BrowserScreen(
             ) {
                 if (appTheme.allowBlur) {
                     val frostedStatusBrush = if (useStatusGradient) {
-                        appTheme.uiGradientFrostedBarBrush(enabled = true, alphaFactor = 0.90f)
+                        appTheme.uiGradientFrostedBarBrush(enabled = true, alphaFactor = BLUR_UI_OPACITY)
                     } else {
                         null
                     }
                     Box(
                         modifier = Modifier
                             .matchParentSize()
-                            .browsonBackdropBlur(enabled = true, radius = 14.dp)
-                            .then(
-                                if (frostedStatusBrush != null) {
-                                    Modifier.background(frostedStatusBrush)
-                                } else {
-                                    Modifier.background(statusBarSpacerBg.frostedSurface(enabled = true, alphaFactor = 0.90f))
-                                }
+                            .browsonFrostBlurLayer(
+                                baseColor = statusBarSpacerBg,
+                                enabled = true,
+                                radius = 16.dp,
+                                alphaFactor = BLUR_UI_OPACITY,
+                                isDark = appTheme.isDark,
+                                brushOverride = frostedStatusBrush
                             )
                     )
                 }

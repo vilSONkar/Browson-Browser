@@ -95,9 +95,10 @@ import com.example.ui.components.bouncyScale
 import com.example.ui.components.computeWindowWidthClass
 import com.example.ui.components.faviconForUrl
 import com.example.ui.components.rememberBouncyClickAnimation
+import com.example.ui.theme.BLUR_UI_OPACITY
 import com.example.ui.theme.LocalAppTheme
-import com.example.ui.theme.browsonBackdropBlur
-import com.example.ui.theme.frostedSurface
+import com.example.ui.theme.browsonFrostBlurLayer
+import com.example.ui.theme.browsonFrostBorder
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -508,7 +509,11 @@ private fun HistoryItemRow(
             .testTag("history_item_${item.id}"),
         color = if (appTheme.allowBlur) Color.Transparent else historyCardColor,
         shape = RoundedCornerShape(12.dp),
-        border = BorderStroke(if (isSelected) 2.dp else 1.dp, if (isSelected) appTheme.primary else appTheme.cardBorder),
+        border = when {
+            isSelected -> BorderStroke(2.dp, appTheme.primary)
+            appTheme.allowBlur -> browsonFrostBorder(isDark = appTheme.isDark)
+            else -> BorderStroke(1.dp, appTheme.cardBorder)
+        },
         tonalElevation = 0.dp,
         shadowElevation = 0.dp
     ) {
@@ -517,8 +522,14 @@ private fun HistoryItemRow(
                 Box(
                     modifier = Modifier
                         .matchParentSize()
-                        .browsonBackdropBlur(enabled = true, radius = 12.dp)
-                        .background(historyCardColor.frostedSurface(enabled = true, alphaFactor = 0.90f))
+                        .browsonFrostBlurLayer(
+                            baseColor = historyCardColor,
+                            shape = RoundedCornerShape(12.dp),
+                            enabled = true,
+                            radius = 14.dp,
+                            alphaFactor = BLUR_UI_OPACITY,
+                            isDark = appTheme.isDark
+                        )
                 )
             }
             Row(

@@ -73,8 +73,8 @@ import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.ui.SettingsMenuPage
 import com.example.ui.theme.LocalAppTheme
-import com.example.ui.theme.browsonBackdropBlur
-import com.example.ui.theme.frostedSurface
+import com.example.ui.theme.BLUR_UI_OPACITY
+import com.example.ui.theme.browsonFrostBlurLayer
 
 internal enum class SettingsSearchTargetType {
     SUB_PAGE,
@@ -434,17 +434,17 @@ internal fun SettingsSearchTopBar(
             )
     ) {
     if (appTheme.allowBlur) {
-        val frostedBrush = appTheme.uiGradientFrostedBarBrush(enabled = true, alphaFactor = 0.90f)
+        val frostedBrush = appTheme.uiGradientFrostedBarBrush(enabled = true, alphaFactor = BLUR_UI_OPACITY)
         Box(
             modifier = Modifier
                 .matchParentSize()
-                .browsonBackdropBlur(enabled = true, radius = 16.dp)
-                .then(
-                    if (frostedBrush != null) {
-                        Modifier.background(frostedBrush)
-                    } else {
-                        Modifier.background(appTheme.topBarBg.frostedSurface(enabled = true, alphaFactor = 0.90f))
-                    }
+                .browsonFrostBlurLayer(
+                    baseColor = appTheme.topBarBg,
+                    enabled = true,
+                    radius = 16.dp,
+                    alphaFactor = BLUR_UI_OPACITY,
+                    isDark = appTheme.isDark,
+                    brushOverride = frostedBrush
                 )
         )
     }

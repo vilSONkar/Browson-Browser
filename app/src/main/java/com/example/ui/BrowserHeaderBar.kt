@@ -61,8 +61,9 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp as lerpColor
 import androidx.compose.ui.platform.testTag
+import com.example.ui.theme.BLUR_UI_OPACITY
 import com.example.ui.theme.browsonBackdropBlur
-import com.example.ui.theme.frostedSurface
+import com.example.ui.theme.browsonFrostBlurLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -206,7 +207,7 @@ internal fun BrowserHeaderBar(
     val innerContentAlpha = if (morph >= 0.999f) 1f else (0.35f + morph * 0.65f).coerceIn(0f, 1f)
     val useGradientAddressBar = !hasSiteBarColor && appTheme.hasExplicitUiGradient
     val gradientBarBrush = if (useGradientAddressBar) appTheme.uiGradientBarBrush else null
-    val frostedBarBrush = if (useGradientAddressBar) appTheme.uiGradientFrostedBarBrush(enabled = appTheme.allowBlur, alphaFactor = 0.90f) else null
+    val frostedBarBrush = if (useGradientAddressBar) appTheme.uiGradientFrostedBarBrush(enabled = appTheme.allowBlur, alphaFactor = BLUR_UI_OPACITY) else null
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -227,13 +228,13 @@ internal fun BrowserHeaderBar(
                 Box(
                     modifier = Modifier
                         .matchParentSize()
-                        .browsonBackdropBlur(enabled = true, radius = 14.dp)
-                        .then(
-                            if (frostedBarBrush != null) {
-                                Modifier.background(frostedBarBrush)
-                            } else {
-                                Modifier.background(outerPillBg.frostedSurface(enabled = true, alphaFactor = 0.90f))
-                            }
+                        .browsonFrostBlurLayer(
+                            baseColor = outerPillBg,
+                            enabled = true,
+                            radius = 16.dp,
+                            alphaFactor = BLUR_UI_OPACITY,
+                            isDark = appTheme.isDark,
+                            brushOverride = frostedBarBrush
                         )
                 )
             }
@@ -252,9 +253,9 @@ internal fun BrowserHeaderBar(
                         .background(
                             Brush.verticalGradient(
                                 colors = listOf(
-                                    outerPillBg.copy(alpha = 0.90f),
-                                    outerPillBg.copy(alpha = 0.55f),
-                                    outerPillBg.copy(alpha = 0.20f)
+                                    outerPillBg.copy(alpha = BLUR_UI_OPACITY),
+                                    outerPillBg.copy(alpha = 0.50f),
+                                    outerPillBg.copy(alpha = 0.16f)
                                 )
                             )
                         )
@@ -292,7 +293,7 @@ internal fun BrowserHeaderBar(
                             Modifier.background(
                                 brush = appTheme.uiGradientFrostedBarBrush(
                                     enabled = appTheme.allowTransparency && (floatingOverWeb || isPill),
-                                    alphaFactor = if (floatingOverWeb) 0.94f else 0.90f
+                                    alphaFactor = if (floatingOverWeb) 0.94f else BLUR_UI_OPACITY
                                 ) ?: gradientBarBrush,
                                 shape = barShape
                             )
@@ -305,14 +306,14 @@ internal fun BrowserHeaderBar(
                 Box(
                     modifier = Modifier
                         .matchParentSize()
-                        .clip(barShape)
-                        .browsonBackdropBlur(enabled = true, radius = 14.dp)
-                        .then(
-                            if (frostedBarBrush != null) {
-                                Modifier.background(frostedBarBrush)
-                            } else {
-                                Modifier.background(morphedSurfaceColor.frostedSurface(enabled = true, alphaFactor = 0.90f))
-                            }
+                        .browsonFrostBlurLayer(
+                            baseColor = morphedSurfaceColor,
+                            shape = barShape,
+                            enabled = true,
+                            radius = 16.dp,
+                            alphaFactor = BLUR_UI_OPACITY,
+                            isDark = appTheme.isDark,
+                            brushOverride = frostedBarBrush
                         )
                 )
             }

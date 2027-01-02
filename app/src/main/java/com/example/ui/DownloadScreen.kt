@@ -141,9 +141,10 @@ import com.example.ui.components.PredictiveBackSurface
 import com.example.ui.components.adaptiveMaxContentWidth
 import com.example.ui.components.bouncyClickable
 import com.example.ui.components.computeWindowWidthClass
+import com.example.ui.theme.BLUR_UI_OPACITY
 import com.example.ui.theme.LocalAppTheme
-import com.example.ui.theme.browsonBackdropBlur
-import com.example.ui.theme.frostedSurface
+import com.example.ui.theme.browsonFrostBlurLayer
+import com.example.ui.theme.browsonFrostBorder
 
 @Composable
 fun DownloadScreen(
@@ -966,42 +967,58 @@ fun DownloadScreen(
                 .zIndex(30f)
         ) {
             pendingUndo?.let { action ->
+                val undoPillShape = RoundedCornerShape(999.dp)
                 Surface(
-                    color = appTheme.surfaceVariant.copy(alpha = 0.96f),
-                    shape = RoundedCornerShape(999.dp),
-                    border = BorderStroke(1.dp, appTheme.cardBorder),
-                    tonalElevation = 2.dp,
+                    color = Color.Transparent,
+                    shape = undoPillShape,
+                    border = browsonFrostBorder(isDark = appTheme.isDark),
+                    tonalElevation = 0.dp,
                     shadowElevation = 4.dp,
                     modifier = Modifier
                         .wrapContentWidth()
                         .heightIn(min = 40.dp)
+                        .clip(undoPillShape)
                         .testTag("download_undo_pill")
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        modifier = Modifier.padding(start = 16.dp, end = 6.dp, top = 4.dp, bottom = 4.dp)
-                    ) {
-                        Text(
-                            text = action.label,
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = appTheme.onSurface,
-                            maxLines = 1
-                        )
-                        TextButton(
-                            onClick = { pendingUndo = null },
-                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
+                    Box {
+                        Box(
                             modifier = Modifier
-                                .height(32.dp)
-                                .testTag("download_undo_pill_btn")
+                                .matchParentSize()
+                                .browsonFrostBlurLayer(
+                                    baseColor = appTheme.surfaceVariant,
+                                    shape = undoPillShape,
+                                    enabled = true,
+                                    radius = 16.dp,
+                                    alphaFactor = BLUR_UI_OPACITY,
+                                    isDark = appTheme.isDark
+                                )
+                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            modifier = Modifier.padding(start = 16.dp, end = 6.dp, top = 4.dp, bottom = 4.dp)
                         ) {
                             Text(
-                                text = "Undo",
+                                text = action.label,
                                 fontSize = 14.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = appTheme.primary
+                                fontWeight = FontWeight.Medium,
+                                color = appTheme.onSurface,
+                                maxLines = 1
                             )
+                            TextButton(
+                                onClick = { pendingUndo = null },
+                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
+                                modifier = Modifier
+                                    .height(32.dp)
+                                    .testTag("download_undo_pill_btn")
+                            ) {
+                                Text(
+                                    text = "Undo",
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = appTheme.primary
+                                )
+                            }
                         }
                     }
                 }
@@ -1202,7 +1219,8 @@ private fun SwipeableDownloadItemWrapper(
                 }
                 SwipeToDismissBoxValue.Settled -> false
             }
-        }
+        },
+        positionalThreshold = { totalDistance -> totalDistance * 0.30f }
     )
     SwipeToDismissBox(
         state = dismissState,
@@ -1345,8 +1363,16 @@ private fun DownloadItemCard(
         color = if (appTheme.allowBlur) Color.Transparent else downloadCardColor,
         shape = RoundedCornerShape(14.dp),
         border = BorderStroke(
-            width = if (isSelected) 1.5.dp else 1.dp,
-            color = if (isSelected) MaterialTheme.colorScheme.primary else appTheme.cardBorder
+            width = if (isSelected) 1.5.dp else if (appTheme.allowBlur) 0.75.dp else 1.dp,
+            color = if (isSelected) {
+                MaterialTheme.colorScheme.primary
+            } else if (appTheme.allowBlur) {
+                browsonFrostBorder(isDark = appTheme.isDark).brush.let {
+                    if (appTheme.isDark) Color.White.copy(alpha = 0.16f) else Color.White.copy(alpha = 0.62f)
+                }
+            } else {
+                appTheme.cardBorder
+            }
         ),
         tonalElevation = 0.dp,
         shadowElevation = 0.dp
@@ -1356,8 +1382,14 @@ private fun DownloadItemCard(
                 Box(
                     modifier = Modifier
                         .matchParentSize()
-                        .browsonBackdropBlur(enabled = true, radius = 12.dp)
-                        .background(downloadCardColor.frostedSurface(enabled = true, alphaFactor = 0.90f))
+                        .browsonFrostBlurLayer(
+                            baseColor = downloadCardColor,
+                            shape = RoundedCornerShape(14.dp),
+                            enabled = true,
+                            radius = 14.dp,
+                            alphaFactor = BLUR_UI_OPACITY,
+                            isDark = appTheme.isDark
+                        )
                 )
             }
             Column(

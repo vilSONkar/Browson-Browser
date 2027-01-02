@@ -2,8 +2,6 @@ package com.example.ui.components
 
 import android.graphics.Bitmap
 import androidx.activity.compose.BackHandler
-import com.example.ui.theme.browsonBackdropBlur
-import com.example.ui.theme.frostedSurface
 import com.example.ui.theme.rememberThemeAwareColor
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -304,7 +302,7 @@ fun MenuBottomSheet(
         )
         val sheetShape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
         val gradientMenuBrush = appTheme.uiGradientBarBrush
-        val useTransparentSurface = appTheme.allowBlur || gradientMenuBrush != null
+        val useTransparentSurface = gradientMenuBrush != null
         Surface(
             shape = sheetShape,
             color = if (useTransparentSurface) Color.Transparent else containerColor,
@@ -319,22 +317,7 @@ fun MenuBottomSheet(
                 .testTag("tool_menu_bottom_sheet")
         ) {
             Box(modifier = Modifier.fillMaxWidth()) {
-                if (appTheme.allowBlur) {
-                    val frostedMenuBrush = appTheme.uiGradientFrostedBarBrush(enabled = true, alphaFactor = 0.90f)
-                    Box(
-                        modifier = Modifier
-                            .matchParentSize()
-                            .clip(sheetShape)
-                            .browsonBackdropBlur(enabled = true, radius = 18.dp)
-                            .then(
-                                if (frostedMenuBrush != null) {
-                                    Modifier.background(frostedMenuBrush)
-                                } else {
-                                    Modifier.background(containerColor.frostedSurface(enabled = true, alphaFactor = 0.90f))
-                                }
-                            )
-                    )
-                } else if (gradientMenuBrush != null) {
+                if (gradientMenuBrush != null) {
                     Box(
                         modifier = Modifier
                             .matchParentSize()

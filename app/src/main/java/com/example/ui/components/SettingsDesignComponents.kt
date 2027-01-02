@@ -37,9 +37,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.ui.theme.BLUR_UI_OPACITY
 import com.example.ui.theme.LocalAppTheme
-import com.example.ui.theme.browsonBackdropBlur
-import com.example.ui.theme.frostedSurface
+import com.example.ui.theme.browsonFrostBlurLayer
+import com.example.ui.theme.browsonFrostBorder
 
 @Composable
 fun SettingsIconBadge(
@@ -104,7 +105,7 @@ fun SettingsMenuCard(
         colors = CardDefaults.cardColors(
             containerColor = if (appTheme.allowBlur) Color.Transparent else appTheme.cardBg
         ),
-        border = BorderStroke(appTheme.cardBorderWidthDp, appTheme.cardBorder),
+        border = if (appTheme.allowBlur) browsonFrostBorder(isDark = appTheme.isDark, width = appTheme.cardBorderWidthDp) else BorderStroke(appTheme.cardBorderWidthDp, appTheme.cardBorder),
         elevation = CardDefaults.cardElevation(defaultElevation = cardElevation)
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
@@ -112,8 +113,14 @@ fun SettingsMenuCard(
                 Box(
                     modifier = Modifier
                         .matchParentSize()
-                        .browsonBackdropBlur(enabled = true, radius = 14.dp)
-                        .background(appTheme.cardBg.frostedSurface(enabled = true, alphaFactor = 0.90f))
+                        .browsonFrostBlurLayer(
+                            baseColor = appTheme.cardBg,
+                            shape = cardShape,
+                            enabled = true,
+                            radius = 16.dp,
+                            alphaFactor = BLUR_UI_OPACITY,
+                            isDark = appTheme.isDark
+                        )
                 )
             }
             Row(
@@ -190,7 +197,7 @@ fun SettingsOptionCard(
         colors = CardDefaults.cardColors(
             containerColor = if (appTheme.allowBlur) Color.Transparent else appTheme.cardBg
         ),
-        border = BorderStroke(appTheme.cardBorderWidthDp, appTheme.cardBorder),
+        border = if (appTheme.allowBlur) browsonFrostBorder(isDark = appTheme.isDark, width = appTheme.cardBorderWidthDp) else BorderStroke(appTheme.cardBorderWidthDp, appTheme.cardBorder),
         elevation = CardDefaults.cardElevation(defaultElevation = cardElevation)
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
@@ -198,8 +205,14 @@ fun SettingsOptionCard(
                 Box(
                     modifier = Modifier
                         .matchParentSize()
-                        .browsonBackdropBlur(enabled = true, radius = 14.dp)
-                        .background(appTheme.cardBg.frostedSurface(enabled = true, alphaFactor = 0.90f))
+                        .browsonFrostBlurLayer(
+                            baseColor = appTheme.cardBg,
+                            shape = cardShape,
+                            enabled = true,
+                            radius = 16.dp,
+                            alphaFactor = BLUR_UI_OPACITY,
+                            isDark = appTheme.isDark
+                        )
                 )
             }
             Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {

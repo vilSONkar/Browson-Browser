@@ -43,8 +43,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import com.example.ui.theme.browsonBackdropBlur
-import com.example.ui.theme.frostedSurface
+import com.example.ui.theme.BLUR_UI_OPACITY
+import com.example.ui.theme.browsonFrostBlurLayer
+import com.example.ui.theme.browsonFrostBorder
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -180,21 +181,24 @@ fun BlockedPopupPill(
                     }
                     .testTag("blocked_popup_pill"),
                 shape = RoundedCornerShape(24.dp),
-                color = if (appTheme.allowBlur) Color.Transparent else appTheme.cardBg,
-                tonalElevation = if (appTheme.allowBlur || appTheme.hasExplicitUiGradient) 0.dp else 6.dp,
-                shadowElevation = if (appTheme.allowBlur || appTheme.hasExplicitUiGradient) 0.dp else 10.dp,
-                border = if (appTheme.allowBlur || appTheme.hasExplicitUiGradient) null else BorderStroke(1.dp, appTheme.cardBorder)
+                color = Color.Transparent,
+                tonalElevation = 0.dp,
+                shadowElevation = 6.dp,
+                border = browsonFrostBorder(isDark = appTheme.isDark)
             ) {
                 Box(modifier = Modifier.fillMaxWidth()) {
-                if (appTheme.allowBlur) {
                     Box(
                         modifier = Modifier
                             .matchParentSize()
-                            .clip(RoundedCornerShape(24.dp))
-                            .browsonBackdropBlur(enabled = true, radius = 14.dp)
-                            .background(appTheme.cardBg.frostedSurface(enabled = true, alphaFactor = 0.90f))
+                            .browsonFrostBlurLayer(
+                                baseColor = appTheme.cardBg,
+                                shape = RoundedCornerShape(24.dp),
+                                enabled = true,
+                                radius = 16.dp,
+                                alphaFactor = BLUR_UI_OPACITY,
+                                isDark = appTheme.isDark
+                            )
                     )
-                }
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()

@@ -30,9 +30,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.ui.theme.BLUR_UI_OPACITY
 import com.example.ui.theme.LocalAppTheme
-import com.example.ui.theme.browsonBackdropBlur
-import com.example.ui.theme.frostedSurface
+import com.example.ui.theme.browsonFrostBlurLayer
+import com.example.ui.theme.browsonFrostBorder
 
 private const val MIN_ZOOM_PERCENT = 70
 private const val MAX_ZOOM_PERCENT = 150
@@ -55,12 +56,12 @@ fun FloatingZoomPill(
         modifier = modifier
     ) {
         val pillShape = RoundedCornerShape(999.dp)
-        val pillBaseColor = appTheme.surfaceVariant.copy(alpha = 0.97f)
+        val pillBaseColor = appTheme.surfaceVariant
         val useCleanPill = appTheme.allowBlur || appTheme.hasExplicitUiGradient
         Surface(
             shape = pillShape,
             color = if (appTheme.allowBlur) Color.Transparent else pillBaseColor,
-            border = if (useCleanPill) null else BorderStroke(1.dp, appTheme.cardBorder),
+            border = if (appTheme.allowBlur) browsonFrostBorder(isDark = appTheme.isDark) else if (useCleanPill) null else BorderStroke(1.dp, appTheme.cardBorder),
             tonalElevation = if (useCleanPill) 0.dp else 4.dp,
             shadowElevation = if (useCleanPill) 0.dp else 6.dp,
             modifier = Modifier
@@ -72,15 +73,20 @@ fun FloatingZoomPill(
                 .testTag("floating_zoom_pill")
         ) {
             Box {
-            if (appTheme.allowBlur) {
-                Box(
-                    modifier = Modifier
-                        .matchParentSize()
-                        .clip(pillShape)
-                        .browsonBackdropBlur(enabled = true, radius = 14.dp)
-                        .background(pillBaseColor.frostedSurface(enabled = true, alphaFactor = 0.90f))
-                )
-            }
+                if (appTheme.allowBlur) {
+                    Box(
+                        modifier = Modifier
+                            .matchParentSize()
+                            .browsonFrostBlurLayer(
+                                baseColor = pillBaseColor,
+                                shape = pillShape,
+                                enabled = true,
+                                radius = 16.dp,
+                                alphaFactor = BLUR_UI_OPACITY,
+                                isDark = appTheme.isDark
+                            )
+                    )
+                }
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(2.dp),
