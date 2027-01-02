@@ -134,7 +134,6 @@ import com.example.model.DownloadStatus
 import com.example.ui.components.AppNotificationBus
 import com.example.ui.components.BouncyDropdownMenuItem
 import com.example.ui.components.BrowsonDropdownMenu
-import com.example.ui.components.BrowsonDropdownMenu
 import com.example.ui.components.BouncyIconButton
 import com.example.ui.components.ExtensionPreservingFileNameText
 import com.example.ui.components.LiteTopAppBar
@@ -143,6 +142,7 @@ import com.example.ui.components.adaptiveMaxContentWidth
 import com.example.ui.components.bouncyClickable
 import com.example.ui.components.computeWindowWidthClass
 import com.example.ui.theme.LocalAppTheme
+import com.example.ui.theme.browsonBackdropBlur
 import com.example.ui.theme.frostedSurface
 
 @Composable
@@ -1217,13 +1217,12 @@ private fun SwipeableDownloadItemWrapper(
             val isDelete = direction == SwipeToDismissBoxValue.EndToStart
             val isClear = direction == SwipeToDismissBoxValue.StartToEnd
             val bgColor = when {
-                isDelete -> MaterialTheme.colorScheme.errorContainer
-                isClear -> if (isDark) Color(0xFF78350F) else Color(0xFFFEF3C7)
+                isDelete -> if (isDark) Color(0xFFB91C1C) else Color(0xFFDC2626)
+                isClear -> if (isDark) Color(0xFF15803D) else Color(0xFF16A34A)
                 else -> Color.Transparent
             }
             val fgColor = when {
-                isDelete -> MaterialTheme.colorScheme.onErrorContainer
-                isClear -> if (isDark) Color(0xFFFDE68A) else Color(0xFF92400E)
+                isDelete || isClear -> Color.White
                 else -> Color.Transparent
             }
             Row(
@@ -1327,6 +1326,7 @@ private fun DownloadItemCard(
         else -> Icons.AutoMirrored.Filled.InsertDriveFile to appTheme.primary
     }
 
+    val downloadCardColor = if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.08f) else appTheme.cardBg
     Surface(
         modifier = Modifier
             .fillMaxWidth()
@@ -1342,7 +1342,7 @@ private fun DownloadItemCard(
                 onLongClick = { onSelectToggle() }
             )
             .testTag("download_card_${item.id}"),
-        color = if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.08f) else appTheme.cardBg,
+        color = if (appTheme.allowBlur) Color.Transparent else downloadCardColor,
         shape = RoundedCornerShape(14.dp),
         border = BorderStroke(
             width = if (isSelected) 1.5.dp else 1.dp,
@@ -1351,10 +1351,19 @@ private fun DownloadItemCard(
         tonalElevation = 0.dp,
         shadowElevation = 0.dp
     ) {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(5.dp)
-        ) {
+        Box(modifier = Modifier.fillMaxWidth()) {
+            if (appTheme.allowBlur) {
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .browsonBackdropBlur(enabled = true, radius = 12.dp)
+                        .background(downloadCardColor.frostedSurface(enabled = true, alphaFactor = 0.90f))
+                )
+            }
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(5.dp)
+            ) {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(start = 10.dp, end = 4.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -1832,6 +1841,7 @@ private fun DownloadItemCard(
                     }
                 }
             }
+        }
         }
     }
 }

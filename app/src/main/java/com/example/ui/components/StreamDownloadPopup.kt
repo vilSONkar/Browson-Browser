@@ -107,7 +107,7 @@ internal fun StreamDownloadSheetContent(
     val appTheme = LocalAppTheme.current
     val context = LocalContext.current
 
-    val orderedOptions = remember(request.streamQualityOptions) {
+    val orderedOptions = remember(request.streamQualityOptions, request.detectedAudioLanguage) {
         val videos = request.streamQualityOptions
             .filterNot { it.isAudioOnly }
             .sortedWith(
@@ -125,17 +125,17 @@ internal fun StreamDownloadSheetContent(
                     { it.bandwidth }
                 )
             )
-        val audios = request.streamQualityOptions.filter { it.isAudioOnly }
-        videos + audios
+        PageMediaSniffer.applyDetectedAudioLanguages(videos, request.detectedAudioLanguage)
     }
-    val activeQualityOption = remember(orderedOptions, selectedQualityId) {
+    val activeQualityOption = remember(orderedOptions, request.streamQualityOptions, selectedQualityId) {
         orderedOptions.firstOrNull { it.id == selectedQualityId }
-            ?: orderedOptions.lastOrNull { !it.isAudioOnly }
-            ?: orderedOptions.firstOrNull()
+            ?: orderedOptions.lastOrNull()
+            ?: request.streamQualityOptions.firstOrNull { it.id == selectedQualityId }
+            ?: request.streamQualityOptions.lastOrNull()
     }
-    val availableAudioOptions = remember(activeQualityOption, orderedOptions) {
+    val availableAudioOptions = remember(activeQualityOption, orderedOptions, request.detectedAudioLanguage) {
         val fromActive = activeQualityOption?.audioOptions.orEmpty()
-        if (fromActive.isNotEmpty()) {
+        val combined = if (fromActive.isNotEmpty()) {
             fromActive
         } else {
             val dedup = linkedMapOf<String, StreamAudioOption>()
@@ -146,10 +146,22 @@ internal fun StreamDownloadSheetContent(
             }
             dedup.values.toList()
         }
+        val detected = PageMediaSniffer.buildDetectedAudioOptions(request.detectedAudioLanguage)
+        val specificCombined = combined.filterNot { PageMediaSniffer.isGenericAudioLabel(it.label) }
+        val hasRealManifestTracks = combined.any {
+            !it.renditionUrl.isNullOrBlank() || !it.trackId.isNullOrBlank()
+        }
+        when {
+            specificCombined.isEmpty() && detected.isNotEmpty() -> detected
+            !hasRealManifestTracks && detected.size > specificCombined.size -> detected
+            else -> combined
+        }
     }
     val effectiveSelectedAudio = remember(availableAudioOptions, selectedAudioOptionId, activeQualityOption) {
         availableAudioOptions.firstOrNull { it.id == selectedAudioOptionId }
-            ?: activeQualityOption?.selectedAudioOption
+            ?: activeQualityOption?.selectedAudioOption?.takeIf { sel ->
+                availableAudioOptions.any { it.id == sel.id }
+            }
             ?: availableAudioOptions.firstOrNull { it.isDefault }
             ?: availableAudioOptions.firstOrNull()
     }
@@ -517,7 +529,7 @@ internal fun StreamDownloadSheetContent(
             if (orderedOptions.isEmpty() && !request.isProbingStreamQualities) {
                 StreamOptionListRow(
                     qualityLabel = "Auto",
-                    audioLabel = "Default",
+                    audioLabel = effectiveSelectedAudio?.label?.takeIf { it.isNotBlank() } ?: "Default",
                     sizeLabel = if (request.contentLength > 0L) BrowserDownloadManager.formatBytes(request.contentLength) else "Stream",
                     isAudioOnly = false,
                     isSelected = selectedQualityId == null,

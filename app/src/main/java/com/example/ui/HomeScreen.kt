@@ -540,13 +540,21 @@ fun HomeScreen(
                                     } else {
                                         (maxWidth - 4.dp).coerceAtLeast(0.dp)
                                     }
-                                    val rowMetrics = computeHomeGridRowMetrics(
-                                        viewportHeight = maxHeight,
-                                        topPadding = gridTopPadding,
-                                        columns = gridColumns,
-                                        containerWidth = gridContainerWidth,
-                                        fontScale = density.fontScale
-                                    )
+                                    val rowMetrics = remember(
+                                        maxHeight,
+                                        gridTopPadding,
+                                        gridColumns,
+                                        gridContainerWidth,
+                                        density.fontScale
+                                    ) {
+                                        computeHomeGridRowMetrics(
+                                            viewportHeight = maxHeight,
+                                            topPadding = gridTopPadding,
+                                            columns = gridColumns,
+                                            containerWidth = gridContainerWidth,
+                                            fontScale = density.fontScale
+                                        )
+                                    }
 
                                     HorizontalPager(
                                         state = pagerState,

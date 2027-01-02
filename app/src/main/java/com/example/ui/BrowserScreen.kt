@@ -300,7 +300,7 @@ fun BrowserScreen(
     onTabNavigationUpdate: ((tabId: String, url: String, title: String?, canGoBack: Boolean, canGoForward: Boolean, recordHistory: Boolean) -> Unit)? = null,
     savedScrollY: Int = 0,
     onTabScrollYChanged: (tabId: String, scrollY: Int) -> Unit = { _, _ -> },
-    onEnqueueMediaDownload: ((url: String, userAgent: String, contentDisposition: String?, mimeType: String?, contentLength: Long, refererUrl: String?, thumbnailUrl: String?, streamHint: DownloadStreamHint) -> Unit)? = null,
+    onEnqueueMediaDownload: ((url: String, userAgent: String, contentDisposition: String?, mimeType: String?, contentLength: Long, refererUrl: String?, thumbnailUrl: String?, streamHint: DownloadStreamHint, detectedAudioLanguage: String?) -> Unit)? = null,
     backgroundMediaPlaybackEnabled: Boolean = true,
     youtubeBackgroundPlayEnabled: Boolean = true,
     onTabMediaPlaybackChanged: (
@@ -726,7 +726,8 @@ fun BrowserScreen(
         refererUrl: String? = null,
         suggestedTitle: String? = null,
         isStreamHint: Boolean = false,
-        thumbnailUrl: String? = null
+        thumbnailUrl: String? = null,
+        detectedAudioLanguage: String? = null
     ) {
         val ua = webViewInstance?.settings?.userAgentString.orEmpty()
         val cleanUrl = mediaUrl.trim()
@@ -779,7 +780,7 @@ fun BrowserScreen(
                 else -> DownloadStreamHint.MEDIA_GRABBER_DIRECT
             }
             if (mediaEnqueueHandler != null) {
-                mediaEnqueueHandler(cleanUrl, ua, syntheticDisposition, effectiveMime, -1L, refererUrl, thumbnailUrl, streamHint)
+                mediaEnqueueHandler(cleanUrl, ua, syntheticDisposition, effectiveMime, -1L, refererUrl, thumbnailUrl, streamHint, detectedAudioLanguage)
             } else if (enqueueHandler != null) {
                 enqueueHandler(cleanUrl, ua, syntheticDisposition, effectiveMime, -1L)
             } else {
@@ -816,7 +817,8 @@ fun BrowserScreen(
         refererUrl: String?,
         suggestedTitle: String?,
         isStreamHint: Boolean,
-        scannedThumb: String? = null
+        scannedThumb: String? = null,
+        detectedAudioLanguage: String? = null
     ) {
         val isStreamTarget = isStreamHint ||
             BrowserDownloadManager.isConvertibleStream(mediaUrl, suggestedMime)
@@ -853,7 +855,8 @@ fun BrowserScreen(
                         refererUrl = refererUrl,
                         suggestedTitle = suggestedTitle,
                         isStreamHint = isStreamHint,
-                        thumbnailUrl = thumb
+                        thumbnailUrl = thumb,
+                        detectedAudioLanguage = detectedAudioLanguage
                     )
                 }
                 true
@@ -864,7 +867,8 @@ fun BrowserScreen(
                     suggestedMime = suggestedMime,
                     refererUrl = refererUrl,
                     suggestedTitle = suggestedTitle,
-                    isStreamHint = isStreamHint
+                    isStreamHint = isStreamHint,
+                    detectedAudioLanguage = detectedAudioLanguage
                 )
             }
         } else {
@@ -874,7 +878,8 @@ fun BrowserScreen(
                 refererUrl = refererUrl,
                 suggestedTitle = suggestedTitle,
                 isStreamHint = isStreamHint,
-                thumbnailUrl = scannedThumb
+                thumbnailUrl = scannedThumb,
+                detectedAudioLanguage = detectedAudioLanguage
             )
         }
     }
@@ -1161,7 +1166,7 @@ fun BrowserScreen(
             ): Boolean {
                 val mediaHandler = latestOnEnqueueMediaDownload
                 if (mediaHandler != null) {
-                    mediaHandler(url, userAgent, contentDisposition, mimeType, contentLength, refererUrl, thumbnailUrl, streamHint)
+                    mediaHandler(url, userAgent, contentDisposition, mimeType, contentLength, refererUrl, thumbnailUrl, streamHint, null)
                     return true
                 }
                 val handler = latestOnEnqueueDownload ?: return false
@@ -4280,7 +4285,8 @@ fun BrowserScreen(
                     refererUrl = item.refererUrl,
                     suggestedTitle = preferredTitle,
                     isStreamHint = isStreamHint,
-                    scannedThumb = scannedThumb
+                    scannedThumb = scannedThumb,
+                    detectedAudioLanguage = item.audioLanguage
                 )
                 showPageMediaSheet = false
             },

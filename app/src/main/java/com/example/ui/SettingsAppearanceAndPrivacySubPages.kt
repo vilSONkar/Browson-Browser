@@ -156,7 +156,7 @@ internal fun LazyListScope.settingsUiAndDesignSubPage(
             SettingsIconToggleRow(
                 title = "Blur UI",
                 subtitle = if (uiState.blurUiEnabled) {
-                    "Frosted blur (90% opacity) on bar backdrops, menus, sheets, settings & floating pills"
+                    "Frosted blur (90% opacity) on pills, buttons, menus, popup menus, floating menus, top & bottom bars, settings cards & card layouts"
                 } else {
                     "Solid backgrounds without backdrop blur"
                 },

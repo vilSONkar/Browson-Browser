@@ -68,6 +68,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -277,11 +278,15 @@ fun MenuBottomSheet(
         resolveMenuStatIconColors(isDark = appTheme.isDark)
     }
     val closeAppColor = if (appTheme.isDark) ClearDataRedDark else ClearDataRedLight
-    val closeAppBg = when {
-        appTheme.isAmoled -> ClearDataBgAmoled
-        appTheme.isDark -> ClearDataBgDark
-        else -> ClearDataBgLight
-    }
+    val closeAppBg = lerp(
+        when {
+            appTheme.isAmoled -> ClearDataBgAmoled
+            appTheme.isDark -> ClearDataBgDark
+            else -> ClearDataBgLight
+        },
+        closeAppColor,
+        BOTTOM_ACTION_PILL_COLOR_BOOST
+    )
 
     Box(
         modifier = modifier.fillMaxSize(),
@@ -553,29 +558,41 @@ fun MenuBottomSheet(
             }
 
             val bookmarkIconTint = if (appTheme.isDark) BookmarkAddIconDark else BrowsonGreen
-            val bookmarkBg = when {
-                appTheme.isAmoled -> BookmarkAddBgAmoled
-                appTheme.isDark -> BookmarkAddBgDark
-                else -> BookmarkAddBgLight
-            }
+            val bookmarkBg = lerp(
+                when {
+                    appTheme.isAmoled -> BookmarkAddBgAmoled
+                    appTheme.isDark -> BookmarkAddBgDark
+                    else -> BookmarkAddBgLight
+                },
+                bookmarkIconTint,
+                BOTTOM_ACTION_PILL_COLOR_BOOST
+            )
             val bookmarkBorder = bookmarkIconTint.copy(alpha = if (appTheme.isAmoled) 0.30f else 0.28f)
 
             val speedDialIconTint = if (appTheme.isDark) SpeedDialAddIconDark else BrowsonBlue
-            val speedDialBg = when {
-                appTheme.isAmoled -> SpeedDialAddBgAmoled
-                appTheme.isDark -> SpeedDialAddBgDark
-                else -> SpeedDialAddBgLight
-            }
+            val speedDialBg = lerp(
+                when {
+                    appTheme.isAmoled -> SpeedDialAddBgAmoled
+                    appTheme.isDark -> SpeedDialAddBgDark
+                    else -> SpeedDialAddBgLight
+                },
+                speedDialIconTint,
+                BOTTOM_ACTION_PILL_COLOR_BOOST
+            )
             val speedDialBorder = speedDialIconTint.copy(alpha = if (appTheme.isAmoled) 0.30f else 0.28f)
 
             val useDarkThemeStyle = themeMode == ThemeMode.DARK ||
                 (themeMode == ThemeMode.SYSTEM && appTheme.isDark)
             val themeIconTint = if (useDarkThemeStyle) ThemeMoonIconDark else ThemeSunIconLight
-            val themeBg = if (useDarkThemeStyle) {
-                if (appTheme.isAmoled) ThemeMoonBgAmoled else ThemeMoonBgDark
-            } else {
-                ThemeSunBgLight
-            }
+            val themeBg = lerp(
+                if (useDarkThemeStyle) {
+                    if (appTheme.isAmoled) ThemeMoonBgAmoled else ThemeMoonBgDark
+                } else {
+                    ThemeSunBgLight
+                },
+                themeIconTint,
+                BOTTOM_ACTION_PILL_COLOR_BOOST
+            )
             val themeBorder = themeIconTint.copy(
                 alpha = if (useDarkThemeStyle) 0.28f else 0.32f
             )
@@ -583,11 +600,15 @@ fun MenuBottomSheet(
             val closeAppBorder = closeAppColor.copy(alpha = 0.34f)
 
             val settingsIconTint = if (appTheme.isDark) SettingsIconDark else SettingsIconLight
-            val settingsBg = when {
-                appTheme.isAmoled -> SettingsIconBgAmoled
-                appTheme.isDark -> SettingsIconBgDark
-                else -> SettingsIconBgLight
-            }
+            val settingsBg = lerp(
+                when {
+                    appTheme.isAmoled -> SettingsIconBgAmoled
+                    appTheme.isDark -> SettingsIconBgDark
+                    else -> SettingsIconBgLight
+                },
+                settingsIconTint,
+                BOTTOM_ACTION_PILL_COLOR_BOOST
+            )
             val settingsBorder = settingsIconTint.copy(alpha = 0.24f)
 
             val resolvedBottomToolIds = remember(activeBottomToolIds) {
@@ -776,6 +797,7 @@ private fun formatCompactStat(count: Int): String {
 }
 
 internal const val MENU_STAT_PILL_ALPHA = 1f
+private const val BOTTOM_ACTION_PILL_COLOR_BOOST = 0.20f
 internal const val TOOL_MENU_PILL_UNSELECTED_ALPHA = 0.10f
 internal const val TOOL_MENU_PILL_SELECTED_ALPHA = 0.80f
 

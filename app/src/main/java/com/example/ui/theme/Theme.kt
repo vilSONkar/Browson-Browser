@@ -857,19 +857,19 @@ private fun materialExpressiveFallbackScheme(isDark: Boolean): ColorScheme = if 
         onTertiary = Color(0xFF561D35),
         tertiaryContainer = Color(0xFF71334C),
         onTertiaryContainer = Color(0xFFFFD9E3),
-        background = Color(0xFF121318),
+        background = Color(0xFF0E0F13),
         onBackground = Color(0xFFE3E2E9),
-        surface = Color(0xFF121318),
+        surface = Color(0xFF0E0F13),
         onSurface = Color(0xFFE3E2E9),
-        surfaceVariant = Color(0xFF45464F),
+        surfaceVariant = Color(0xFF37383F),
         onSurfaceVariant = Color(0xFFC6C5D0),
-        surfaceContainerLowest = Color(0xFF0D0E13),
-        surfaceContainerLow = Color(0xFF1A1B21),
-        surfaceContainer = Color(0xFF1E1F25),
-        surfaceContainerHigh = Color(0xFF292A2F),
-        surfaceContainerHighest = Color(0xFF34343A),
+        surfaceContainerLowest = Color(0xFF0A0B0F),
+        surfaceContainerLow = Color(0xFF15161A),
+        surfaceContainer = Color(0xFF18191E),
+        surfaceContainerHigh = Color(0xFF212226),
+        surfaceContainerHighest = Color(0xFF2A2A2E),
         outline = Color(0xFF90909A),
-        outlineVariant = Color(0xFF45464F)
+        outlineVariant = Color(0xFF37383F)
     )
 } else {
     lightColorScheme(

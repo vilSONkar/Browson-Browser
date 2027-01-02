@@ -54,7 +54,6 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.wrapContentWidth
@@ -1426,7 +1425,7 @@ class MainActivity : FragmentActivity() {
                                         onTabScrollYChanged = { tabId, scrollY ->
                                             viewModel.updateTabScrollY(tabId, scrollY)
                                         },
-                                        onEnqueueMediaDownload = { dlUrl, ua, cd, mime, len, mediaReferer, thumbUrl, streamHint ->
+                                        onEnqueueMediaDownload = { dlUrl, ua, cd, mime, len, mediaReferer, thumbUrl, streamHint, audioLang ->
                                             viewModel.requestDownloadConfirmation(
                                                 url = dlUrl,
                                                 userAgent = ua,
@@ -1435,7 +1434,8 @@ class MainActivity : FragmentActivity() {
                                                 contentLength = len,
                                                 referer = mediaReferer?.takeIf { it.isNotBlank() } ?: renderedWebUrl,
                                                 thumbnailUrl = thumbUrl,
-                                                streamHint = streamHint
+                                                streamHint = streamHint,
+                                                detectedAudioLanguage = audioLang
                                             )
                                         },
                                         backgroundMediaPlaybackEnabled = uiState.backgroundMediaPlaybackEnabled,
@@ -1724,7 +1724,6 @@ class MainActivity : FragmentActivity() {
                                     },
                                     modifier = Modifier
                                         .fillMaxSize()
-                                        .statusBarsPadding()
                                         .padding(bottom = tabsBottomInsetDp)
                                 )
                             }

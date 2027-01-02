@@ -7,12 +7,15 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
@@ -382,14 +385,13 @@ class AskForDownloadTest {
         val titleBounds = composeRule.onNodeWithTag("ask_download_filename_row").getUnclippedBoundsInRoot()
         assertTrue("Thumbnail should be left of title", thumbBounds.right.value <= titleBounds.left.value + 2f)
 
-        // Quality / Audio / Size rows ordered ascending: 360p -> 720p -> 1080p -> Audio
+        // Quality / Audio / Size rows ordered ascending: 360p -> 720p -> 1080p (no Audio-only row)
         val r360 = composeRule.onNodeWithTag("ask_download_quality_360p").getUnclippedBoundsInRoot()
         val r720 = composeRule.onNodeWithTag("ask_download_quality_720p").getUnclippedBoundsInRoot()
         val r1080 = composeRule.onNodeWithTag("ask_download_quality_1080p").getUnclippedBoundsInRoot()
-        val rAudio = composeRule.onNodeWithTag("ask_download_quality_audio_only").getUnclippedBoundsInRoot()
         assertTrue("360p above 720p", r360.top.value < r720.top.value)
         assertTrue("720p above 1080p", r720.top.value < r1080.top.value)
-        assertTrue("1080p above audio only", r1080.top.value < rAudio.top.value)
+        composeRule.onNodeWithTag("ask_download_quality_audio_only").assertDoesNotExist()
 
         composeRule.onNodeWithText("76 MB", useUnmergedTree = true).assertIsDisplayed()
         composeRule.onNodeWithText("123 MB", useUnmergedTree = true).assertIsDisplayed()
@@ -413,6 +415,74 @@ class AskForDownloadTest {
 
         // Manual-only Media Grabber default
         assertEquals(false, BrowserUiState().pageMediaSniffingEnabled)
+    }
+
+    @Test
+    fun `stream download sheet shows detected multi-language audio instead of Default and hides audio only row`() {
+        val options = listOf(
+            com.example.model.StreamQualityOption(
+                id = "266p",
+                label = "266p",
+                height = 266,
+                bandwidth = 400_000L,
+                audioLabel = "Default",
+                estimatedBytes = 396L * 1024L * 1024L
+            ),
+            com.example.model.StreamQualityOption(
+                id = "534p",
+                label = "534p",
+                height = 534,
+                bandwidth = 1_900_000L,
+                audioLabel = "Default",
+                estimatedBytes = 1_900L * 1024L * 1024L
+            ),
+            com.example.model.StreamQualityOption(
+                id = "audio_only",
+                label = "Audio Only",
+                isAudioOnly = true,
+                audioLabel = "Default",
+                estimatedBytes = 127L * 1024L * 1024L
+            )
+        )
+        val req = PendingDownloadRequest(
+            id = "stream-detected-lang",
+            url = "https://example.com/movie/master.m3u8",
+            fileName = "Avengers.mp4",
+            mimeType = "video/mp4",
+            isStreamConversion = true,
+            streamQualityOptions = options,
+            selectedStreamOptionId = "534p",
+            detectedAudioLanguage = "Hindi, English, Tamil, Telugu"
+        )
+        composeRule.setContent {
+            BrowsonTheme(themeMode = ThemeMode.LIGHT) {
+                Box(modifier = Modifier.width(412.dp).height(915.dp)) {
+                    AskForDownloadSheet(
+                        request = req,
+                        selectedLocationLabel = "Downloads",
+                        selectedDirectoryType = Environment.DIRECTORY_DOWNLOADS,
+                        isCustomTreeSelected = false,
+                        onSelectPresetLocation = {},
+                        onChooseCustomFolder = {},
+                        onCancel = {},
+                        onDownload = {}
+                    )
+                }
+            }
+        }
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag("ask_download_quality_audio_only").assertDoesNotExist()
+        composeRule.onNodeWithTag("ask_download_audio_row").assertIsDisplayed()
+        composeRule.onNodeWithText("Default", useUnmergedTree = true).assertDoesNotExist()
+        composeRule.onNodeWithText("English", useUnmergedTree = true).assertIsDisplayed()
+        composeRule.onNodeWithText("Tamil", useUnmergedTree = true).assertIsDisplayed()
+        composeRule.onNodeWithText("Telugu", useUnmergedTree = true).assertIsDisplayed()
+
+        composeRule.onNodeWithTag("ask_download_audio_detected_aud_tamil_2").performScrollTo().performClick()
+        composeRule.waitForIdle()
+        // Selected Tamil chip + 2 video quality rows
+        composeRule.onAllNodesWithText("Tamil", useUnmergedTree = true).assertCountEquals(3)
     }
 
     @Test

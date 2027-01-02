@@ -546,14 +546,23 @@ fun BouncyButton(
     pressedScale: Float = 0.91f,
     content: @Composable RowScope.() -> Unit
 ) {
+    val appTheme = LocalAppTheme.current
+    val resolvedColors = if (appTheme.allowBlur) {
+        colors.copy(
+            containerColor = colors.containerColor.frostedSurface(enabled = true, alphaFactor = 0.90f),
+            disabledContainerColor = colors.disabledContainerColor.frostedSurface(enabled = true, alphaFactor = 0.90f)
+        )
+    } else {
+        colors
+    }
     val controller = rememberBouncyClickAnimation(pressedScale = pressedScale)
     Button(
         onClick = controller.wrap(onClick),
         modifier = modifier.bouncyScale(controller),
         enabled = enabled,
         shape = shape,
-        colors = colors,
-        elevation = elevation,
+        colors = resolvedColors,
+        elevation = if (appTheme.allowBlur) null else elevation,
         border = border,
         contentPadding = contentPadding,
         interactionSource = controller.interactionSource,
@@ -602,13 +611,22 @@ fun BouncyOutlinedButton(
     pressedScale: Float = 0.91f,
     content: @Composable RowScope.() -> Unit
 ) {
+    val appTheme = LocalAppTheme.current
+    val resolvedColors = if (appTheme.allowBlur) {
+        colors.copy(
+            containerColor = colors.containerColor.frostedSurface(enabled = true, alphaFactor = 0.90f),
+            disabledContainerColor = colors.disabledContainerColor.frostedSurface(enabled = true, alphaFactor = 0.90f)
+        )
+    } else {
+        colors
+    }
     val controller = rememberBouncyClickAnimation(pressedScale = pressedScale)
     OutlinedButton(
         onClick = controller.wrap(onClick),
         modifier = modifier.bouncyScale(controller),
         enabled = enabled,
         shape = shape,
-        colors = colors,
+        colors = resolvedColors,
         elevation = elevation,
         border = border,
         contentPadding = contentPadding,
@@ -655,6 +673,7 @@ fun SquareIconButton(
     iconTint: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     testTag: String = ""
 ) {
+    val appTheme = LocalAppTheme.current
     val corner = RoundedCornerShape(10.dp)
     val controller = rememberBouncyClickAnimation(pressedScale = 0.86f)
     Box(
@@ -662,7 +681,7 @@ fun SquareIconButton(
             .size(size)
             .bouncyScale(controller)
             .clip(corner)
-            .background(bgColor)
+            .then(if (appTheme.allowBlur) Modifier else Modifier.background(bgColor))
             .clickable(
                 interactionSource = controller.interactionSource,
                 indication = LocalIndication.current,
@@ -671,6 +690,14 @@ fun SquareIconButton(
             .let { if (testTag.isNotEmpty()) it.testTag(testTag) else it },
         contentAlignment = Alignment.Center
     ) {
+        if (appTheme.allowBlur) {
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .browsonBackdropBlur(enabled = true, radius = 10.dp)
+                    .background(bgColor.frostedSurface(enabled = true, alphaFactor = 0.90f))
+            )
+        }
         Icon(
             imageVector = icon,
             contentDescription = contentDescription,
@@ -975,27 +1002,43 @@ fun BrowsonDropdownMenu(
     ) {
         Surface(
             shape = menuShape,
-            color = if (gradientMenuBrush != null) Color.Transparent else resolvedContainerColor,
+            color = if (gradientMenuBrush != null || appTheme.allowBlur) Color.Transparent else resolvedContainerColor,
             border = if (gradientMenuBrush != null || appTheme.allowBlur) null else border,
             shadowElevation = 0.dp,
             tonalElevation = 0.dp,
             modifier = modifier
                 .clip(menuShape)
                 .then(
-                    if (gradientMenuBrush != null) {
+                    if (gradientMenuBrush != null && !appTheme.allowBlur) {
                         Modifier.background(gradientMenuBrush)
                     } else {
                         Modifier
                     }
                 )
         ) {
-            Column(
-                modifier = Modifier
-                    .width(IntrinsicSize.Max)
-                    .widthIn(min = 112.dp)
-                    .verticalScroll(rememberScrollState()),
-                content = content
-            )
+            Box(modifier = Modifier.width(IntrinsicSize.Max)) {
+                if (appTheme.allowBlur) {
+                    Box(
+                        modifier = Modifier
+                            .matchParentSize()
+                            .browsonBackdropBlur(enabled = true, radius = 16.dp)
+                            .then(
+                                if (gradientMenuBrush != null) {
+                                    Modifier.background(gradientMenuBrush)
+                                } else {
+                                    Modifier.background(resolvedContainerColor)
+                                }
+                            )
+                    )
+                }
+                Column(
+                    modifier = Modifier
+                        .width(IntrinsicSize.Max)
+                        .widthIn(min = 112.dp)
+                        .verticalScroll(rememberScrollState()),
+                    content = content
+                )
+            }
         }
     }
 }

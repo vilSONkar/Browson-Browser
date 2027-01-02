@@ -664,7 +664,8 @@ data class PendingDownloadRequest(
     val thumbnailUrl: String? = null,
     val streamDurationSeconds: Double = 0.0,
     val localTempFilePath: String? = null,
-    val streamHint: DownloadStreamHint = DownloadStreamHint.NORMAL
+    val streamHint: DownloadStreamHint = DownloadStreamHint.NORMAL,
+    val detectedAudioLanguage: String? = null
 )
 
 data class PendingDuplicateDownloadPrompt(

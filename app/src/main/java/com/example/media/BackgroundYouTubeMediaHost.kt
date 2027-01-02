@@ -50,6 +50,10 @@ object BackgroundYouTubeMediaHost {
     private val inFlightArtworkUrls: MutableSet<String> = Collections.synchronizedSet(mutableSetOf())
     private val failedArtworkUrls: MutableSet<String> = Collections.synchronizedSet(mutableSetOf())
     private val imageScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val mainHandler: Handler by lazy { Handler(Looper.getMainLooper()) }
+    private const val MAX_ARTWORK_BYTES = 4 * 1024 * 1024
+    private const val MAX_POSTER_CACHE_SIZE = 12
+    private const val MAX_ARTWORK_CACHE_SIZE = 16
     private val imageHttpClient: OkHttpClient by lazy {
         OkHttpClient.Builder()
             .connectTimeout(6, TimeUnit.SECONDS)
@@ -139,11 +143,15 @@ object BackgroundYouTubeMediaHost {
 
     fun cacheTabPoster(tabId: String, bitmap: Bitmap?) {
         if (tabId.isBlank() || bitmap == null || bitmap.isRecycled) return
-        if (posterCache.size >= 12 && !posterCache.containsKey(tabId)) {
-            val evictKey = posterCache.keys.firstOrNull { it !in playingTabs.keys }
-            if (evictKey != null) posterCache.remove(evictKey)
+        synchronized(posterCache) {
+            while (posterCache.size >= MAX_POSTER_CACHE_SIZE && !posterCache.containsKey(tabId)) {
+                val evictKey = posterCache.keys.firstOrNull { it !in playingTabs.keys }
+                    ?: posterCache.keys.firstOrNull()
+                    ?: break
+                posterCache.remove(evictKey)
+            }
+            posterCache[tabId] = bitmap
         }
-        posterCache[tabId] = bitmap
     }
 
     fun onSessionSiteIconUpdated(tabId: String, icon: Bitmap?) {
@@ -601,18 +609,24 @@ object BackgroundYouTubeMediaHost {
                     .build()
                 imageHttpClient.newCall(request).execute().use { response ->
                     if (!response.isSuccessful) return@use null
-                    val bytes = response.body?.bytes() ?: return@use null
-                    if (bytes.isEmpty() || bytes.size > 4 * 1024 * 1024) return@use null
+                    val body = response.body ?: return@use null
+                    val contentLength = body.contentLength()
+                    if (contentLength > MAX_ARTWORK_BYTES) return@use null
+                    val bytes = body.bytes()
+                    if (bytes.isEmpty() || bytes.size > MAX_ARTWORK_BYTES) return@use null
                     decodeScaledNotificationBitmap(bytes)
                 }
             }.getOrNull()
             inFlightArtworkUrls.remove(url)
             if (loaded != null && !loaded.isRecycled) {
-                if (artworkUrlBitmapCache.size >= 16) {
-                    artworkUrlBitmapCache.keys.firstOrNull()?.let { artworkUrlBitmapCache.remove(it) }
+                synchronized(artworkUrlBitmapCache) {
+                    while (artworkUrlBitmapCache.size >= MAX_ARTWORK_CACHE_SIZE && !artworkUrlBitmapCache.containsKey(url)) {
+                        val evictKey = artworkUrlBitmapCache.keys.firstOrNull() ?: break
+                        artworkUrlBitmapCache.remove(evictKey)
+                    }
+                    artworkUrlBitmapCache[url] = loaded
                 }
-                artworkUrlBitmapCache[url] = loaded
-                Handler(Looper.getMainLooper()).post {
+                mainHandler.post {
                     recomputeHostKeepAliveAndNotification()
                 }
             } else {

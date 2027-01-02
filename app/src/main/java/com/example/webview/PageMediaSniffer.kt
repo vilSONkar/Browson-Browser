@@ -232,6 +232,73 @@ object PageMediaSniffer {
         }
     }
 
+    private val PLACEHOLDER_AUDIO_LABELS = setOf(
+        "default", "und", "undetermined", "unknown", "none", "null",
+        "audio", "m4a", "track", "dual audio", "multi audio"
+    )
+
+    fun isGenericAudioLabel(label: String?): Boolean {
+        val clean = label?.trim().orEmpty().lowercase(Locale.ROOT)
+        return clean.isEmpty() || clean in PLACEHOLDER_AUDIO_LABELS || Regex("""^track\s*\d+$""").matches(clean)
+    }
+
+    fun parseDetectedAudioLanguages(raw: String?): List<String> {
+        val normalized = dedupeLanguages(raw) ?: return emptyList()
+        return normalized.split(',')
+            .map { it.trim() }
+            .filter { it.isNotEmpty() && !isGenericAudioLabel(it) }
+    }
+
+    fun buildDetectedAudioOptions(detectedAudioLanguage: String?): List<com.example.model.StreamAudioOption> {
+        val langs = parseDetectedAudioLanguages(detectedAudioLanguage)
+        if (langs.isEmpty()) return emptyList()
+        return langs.mapIndexed { idx, lang ->
+            val slug = lang.lowercase(Locale.US)
+                .replace(Regex("[^a-z0-9]+"), "_")
+                .trim('_')
+                .ifBlank { "lang" }
+            com.example.model.StreamAudioOption(
+                id = "detected_aud_${slug}_$idx",
+                label = lang,
+                languageCode = lang,
+                renditionUrl = null,
+                trackId = null,
+                isDefault = idx == 0
+            )
+        }
+    }
+
+    fun applyDetectedAudioLanguages(
+        options: List<com.example.model.StreamQualityOption>,
+        detectedAudioLanguage: String?
+    ): List<com.example.model.StreamQualityOption> {
+        val detectedOptions = buildDetectedAudioOptions(detectedAudioLanguage)
+        if (detectedOptions.isEmpty() || options.isEmpty()) return options
+        val defaultDetected = detectedOptions.first()
+        return options.map { opt ->
+            val specificExisting = opt.audioOptions.filterNot { isGenericAudioLabel(it.label) }
+            val hasRealManifestTracks = opt.audioOptions.any {
+                !it.renditionUrl.isNullOrBlank() || !it.trackId.isNullOrBlank()
+            }
+            val shouldReplace = specificExisting.isEmpty() ||
+                (!hasRealManifestTracks && specificExisting.size < detectedOptions.size)
+            if (shouldReplace && (isGenericAudioLabel(opt.audioLabel) || specificExisting.size < detectedOptions.size)) {
+                opt.copy(
+                    audioLabel = defaultDetected.label,
+                    audioOptions = detectedOptions,
+                    selectedAudioOption = defaultDetected
+                )
+            } else if (isGenericAudioLabel(opt.audioLabel) && specificExisting.isNotEmpty()) {
+                val chosen = opt.selectedAudioOption?.takeUnless { isGenericAudioLabel(it.label) }
+                    ?: specificExisting.firstOrNull { it.isDefault }
+                    ?: specificExisting.first()
+                opt.copy(audioLabel = chosen.label, selectedAudioOption = chosen)
+            } else {
+                opt
+            }
+        }
+    }
+
     private val GENERIC_MEDIA_TITLES = setOf(
         "video", "audio", "stream", "media", "hls stream", "dash stream",
         "hls", "dash", "playlist", "master", "index", "manifest", "chunklist",

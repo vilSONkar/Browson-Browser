@@ -3222,7 +3222,8 @@ class BrowserViewModel(
         contentLength: Long = -1L,
         referer: String? = null,
         thumbnailUrl: String? = null,
-        streamHint: DownloadStreamHint = DownloadStreamHint.NORMAL
+        streamHint: DownloadStreamHint = DownloadStreamHint.NORMAL,
+        detectedAudioLanguage: String? = null
     ) {
         val trimmedUrl = url.trim()
         if (trimmedUrl.isBlank()) return
@@ -3300,7 +3301,8 @@ class BrowserViewModel(
             isStreamConversion = isStream,
             isProbingStreamQualities = shouldProbeStreamQualities,
             thumbnailUrl = resolvedThumbnail,
-            streamHint = streamHint
+            streamHint = streamHint,
+            detectedAudioLanguage = detectedAudioLanguage?.trim()?.takeIf { it.isNotBlank() }
         )
         _uiState.update { it.copy(pendingDownloadRequest = request) }
 
@@ -3319,9 +3321,13 @@ class BrowserViewModel(
                             minSizeBytes = state.mediaFilterMinSizeBytes,
                             maxQualityHeight = state.mediaFilterMaxQualityP
                         )
-                        val options = com.example.webview.PageMediaSniffer.filterStreamQualityOptions(
+                        val filteredOptions = com.example.webview.PageMediaSniffer.filterStreamQualityOptions(
                             rawOptions,
                             activeFilter
+                        )
+                        val options = com.example.webview.PageMediaSniffer.applyDetectedAudioLanguages(
+                            filteredOptions,
+                            current.detectedAudioLanguage
                         )
                         val defaultAudioId = current.selectedAudioOptionId
                             ?: options.firstOrNull { !it.isAudioOnly }?.let { opt ->

@@ -43,6 +43,8 @@ import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.model.ClosedTabEntry
 import com.example.ui.theme.LocalAppTheme
+import com.example.ui.theme.browsonBackdropBlur
+import com.example.ui.theme.frostedSurface
 
 @Composable
 internal fun ClosedTabsListPanel(
@@ -72,15 +74,31 @@ internal fun ClosedTabsListPanel(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(max = ((maxHeight - 88.dp) * 0.7f).coerceAtLeast(154.dp))
-                .then(if (closedTabsBrush != null) Modifier.clip(closedTabsShape).background(closedTabsBrush) else Modifier)
+                .then(if (closedTabsBrush != null && !appTheme.allowBlur) Modifier.clip(closedTabsShape).background(closedTabsBrush) else Modifier)
                 .testTag("closed_tabs_list_panel"),
             shape = closedTabsShape,
-            color = if (closedTabsBrush != null) Color.Transparent else panelBgColor,
+            color = if (closedTabsBrush != null || appTheme.allowBlur) Color.Transparent else panelBgColor,
             border = if (closedTabsBrush != null || appTheme.allowBlur) null else BorderStroke(1.dp, panelBorderColor),
             tonalElevation = 0.dp,
             shadowElevation = 0.dp
         ) {
-            Column(modifier = Modifier.fillMaxWidth()) {
+            Box(modifier = Modifier.fillMaxWidth()) {
+                if (appTheme.allowBlur) {
+                    val frostedClosedTabsBrush = appTheme.uiGradientFrostedMenuBrush(enabled = true, alphaFactor = 0.90f)
+                    Box(
+                        modifier = Modifier
+                            .matchParentSize()
+                            .browsonBackdropBlur(enabled = true, radius = 16.dp)
+                            .then(
+                                if (frostedClosedTabsBrush != null) {
+                                    Modifier.background(frostedClosedTabsBrush)
+                                } else {
+                                    Modifier.background(panelBgColor.frostedSurface(enabled = true, alphaFactor = 0.90f))
+                                }
+                            )
+                    )
+                }
+                Column(modifier = Modifier.fillMaxWidth()) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -166,6 +184,7 @@ internal fun ClosedTabsListPanel(
                         }
                     }
                 }
+            }
             }
         }
     }

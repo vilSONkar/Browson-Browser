@@ -68,6 +68,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -82,7 +83,6 @@ import com.example.ui.components.AppNotificationBus
 import com.example.ui.components.BouncyButton
 import com.example.ui.components.BouncyDropdownMenuItem
 import com.example.ui.components.BrowsonDropdownMenu
-import com.example.ui.components.BrowsonDropdownMenu
 import com.example.ui.components.BouncyIconButton
 import com.example.ui.components.BouncyTextButton
 import com.example.ui.components.FaviconImage
@@ -96,6 +96,7 @@ import com.example.ui.components.computeWindowWidthClass
 import com.example.ui.components.faviconForUrl
 import com.example.ui.components.rememberBouncyClickAnimation
 import com.example.ui.theme.LocalAppTheme
+import com.example.ui.theme.browsonBackdropBlur
 import com.example.ui.theme.frostedSurface
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -498,24 +499,34 @@ private fun HistoryItemRow(
     }
     var showRowMenu by remember { mutableStateOf(false) }
 
+    val historyCardColor = if (isSelected) appTheme.primary.copy(alpha = 0.08f) else appTheme.cardBg
     Surface(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
             .bouncyCombinedClickable(pressedScale = 0.97f, onClick = onClick, onLongClick = onLongClick)
             .testTag("history_item_${item.id}"),
-        color = if (isSelected) appTheme.primary.copy(alpha = 0.08f) else appTheme.cardBg,
+        color = if (appTheme.allowBlur) Color.Transparent else historyCardColor,
         shape = RoundedCornerShape(12.dp),
         border = BorderStroke(if (isSelected) 2.dp else 1.dp, if (isSelected) appTheme.primary else appTheme.cardBorder),
         tonalElevation = 0.dp,
         shadowElevation = 0.dp
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 10.dp, end = 2.dp, top = 2.dp, bottom = 2.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
+        Box(modifier = Modifier.fillMaxWidth()) {
+            if (appTheme.allowBlur) {
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .browsonBackdropBlur(enabled = true, radius = 12.dp)
+                        .background(historyCardColor.frostedSurface(enabled = true, alphaFactor = 0.90f))
+                )
+            }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 10.dp, end = 2.dp, top = 2.dp, bottom = 2.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
             if (isSelectionMode) {
                 Checkbox(
                     checked = isSelected,
@@ -682,6 +693,7 @@ private fun HistoryItemRow(
                     }
                 }
             }
+        }
         }
     }
 }

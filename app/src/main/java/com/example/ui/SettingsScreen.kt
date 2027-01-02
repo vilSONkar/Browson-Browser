@@ -886,7 +886,6 @@ fun SettingsScreen(
                 val detailParent = parentSubPageFor(detailPage)
                 val detailContentMaxWidth = adaptiveMaxContentWidth(widthClass, compactFallback = 860.dp)
                 val settingsBgBrush = appTheme.uiGradientBrush
-                val settingsFrostedBgBrush = appTheme.uiGradientFrostedVerticalBrush(enabled = true, alphaFactor = 0.90f)
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -895,23 +894,7 @@ fun SettingsScreen(
                             if (settingsBgBrush != null) Modifier.background(settingsBgBrush) else Modifier.background(appTheme.background)
                         )
                 ) {
-                if (appTheme.allowBlur) {
-                    Box(
-                        modifier = Modifier
-                            .matchParentSize()
-                            .browsonBackdropBlur(enabled = true, radius = 24.dp)
-                            .background(
-                                settingsFrostedBgBrush ?: Brush.verticalGradient(
-                                    colors = listOf(
-                                        appTheme.primary.copy(alpha = if (appTheme.isDark) 0.14f else 0.10f),
-                                        appTheme.surfaceVariant.copy(alpha = if (appTheme.isDark) 0.18f else 0.22f),
-                                        appTheme.background.frostedSurface(enabled = true, alphaFactor = 0.90f)
-                                    )
-                                )
-                            )
-                    )
-                }
-                val useTransparentSettingsPane = appTheme.allowBlur || settingsBgBrush != null
+                val useTransparentSettingsPane = settingsBgBrush != null
                 Row(
                     modifier = Modifier
                         .fillMaxSize()
@@ -1126,7 +1109,6 @@ fun SettingsScreen(
                     val backTag = if (targetPage != null) "settings_subpage_back_button" else "settings_back_button"
 
                     val compactSettingsBgBrush = appTheme.uiGradientBrush
-                    val compactFrostedBgBrush = appTheme.uiGradientFrostedVerticalBrush(enabled = true, alphaFactor = 0.90f)
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
@@ -1135,25 +1117,9 @@ fun SettingsScreen(
                                 if (compactSettingsBgBrush != null) Modifier.background(compactSettingsBgBrush) else Modifier.background(appTheme.background)
                             )
                     ) {
-                    if (appTheme.allowBlur) {
-                        Box(
-                            modifier = Modifier
-                                .matchParentSize()
-                                .browsonBackdropBlur(enabled = true, radius = 24.dp)
-                                .background(
-                                    compactFrostedBgBrush ?: Brush.verticalGradient(
-                                        colors = listOf(
-                                            appTheme.primary.copy(alpha = if (appTheme.isDark) 0.14f else 0.10f),
-                                            appTheme.surfaceVariant.copy(alpha = if (appTheme.isDark) 0.18f else 0.22f),
-                                            appTheme.background.frostedSurface(enabled = true, alphaFactor = 0.90f)
-                                        )
-                                    )
-                                )
-                        )
-                    }
                     Scaffold(
                         modifier = Modifier.fillMaxSize().testTag(screenTag),
-                        containerColor = if (appTheme.allowBlur || compactSettingsBgBrush != null) Color.Transparent else appTheme.background,
+                        containerColor = if (compactSettingsBgBrush != null) Color.Transparent else appTheme.background,
                         contentWindowInsets = WindowInsets(0),
                         topBar = {
                             if (targetPage == null && isSearchingSettings) {

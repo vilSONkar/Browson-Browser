@@ -98,8 +98,11 @@ fun SpeedDialSection(
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             val resolvedColumns = columns.coerceAtLeast(1)
+            val entryRows = remember(gridEntries, resolvedColumns) {
+                gridEntries.chunked(resolvedColumns)
+            }
             Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(rowMetrics.rowSpacing)) {
-                gridEntries.chunked(resolvedColumns).forEach { rowEntries ->
+                entryRows.forEach { rowEntries ->
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         rowEntries.forEach { entry ->
                             when (entry) {

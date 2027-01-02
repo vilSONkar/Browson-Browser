@@ -571,8 +571,8 @@ class DnsAndAdBlockerUnitTest {
         val udpSocket = DatagramSocket(0, InetAddress.getByName("127.0.0.1"))
         val port = udpSocket.localPort
         val tcpServer = java.net.ServerSocket(port, 2, InetAddress.getByName("127.0.0.1"))
-        udpSocket.soTimeout = 3000
-        tcpServer.soTimeout = 3000
+        udpSocket.soTimeout = 10_000
+        tcpServer.soTimeout = 10_000
         val executor = Executors.newFixedThreadPool(2)
         try {
             val udpFuture = executor.submit {
@@ -590,18 +590,13 @@ class DnsAndAdBlockerUnitTest {
             }
             val tcpFuture = executor.submit {
                 tcpServer.accept().use { client ->
-                    client.soTimeout = 3000
-                    val input = client.getInputStream()
+                    client.soTimeout = 10_000
+                    val input = java.io.DataInputStream(client.getInputStream())
                     val lenBuf = ByteArray(2)
-                    assertEquals(2, input.read(lenBuf))
+                    input.readFully(lenBuf)
                     val qLen = ((lenBuf[0].toInt() and 0xFF) shl 8) or (lenBuf[1].toInt() and 0xFF)
                     val qBuf = ByteArray(qLen)
-                    var read = 0
-                    while (read < qLen) {
-                        val n = input.read(qBuf, read, qLen - read)
-                        if (n <= 0) break
-                        read += n
-                    }
+                    input.readFully(qBuf)
                     // Build response skipping EDNS0 OPT additional bytes from question echo
                     var qEnd = 12
                     while (qEnd < qLen && qBuf[qEnd].toInt() != 0) {

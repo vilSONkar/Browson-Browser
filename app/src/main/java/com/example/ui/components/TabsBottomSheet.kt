@@ -26,6 +26,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -34,6 +36,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -317,7 +320,9 @@ fun TabsBottomSheet(
             .coerceIn(124.dp, 236.dp)
         val folderBarHeight = if (openedFolder != null) 44.dp else 0.dp
         val chromeHeight = 80.dp + folderBarHeight
-        val maxAllowedPanelHeight = (maxHeight * 0.80f).coerceAtLeast(320.dp)
+        val statusBarTopPadding = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+        val usableHeight = (maxHeight - statusBarTopPadding).coerceAtLeast(0.dp)
+        val maxAllowedPanelHeight = (usableHeight * 0.80f).coerceAtLeast(320.dp).coerceAtMost(usableHeight)
         val maxCardHeight = (maxAllowedPanelHeight - chromeHeight).coerceAtLeast(180.dp)
         val rawCardHeight = enlargedPosterWidth * (16f / 9f)
         val cardHeight = rawCardHeight.coerceAtMost(maxCardHeight)
@@ -519,6 +524,7 @@ fun TabsBottomSheet(
             modifier = Modifier
                 .fillMaxSize()
                 .background(Color.Black.copy(alpha = 0.35f))
+                .testTag("tabs_menu_scrim")
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null
@@ -1177,7 +1183,7 @@ fun TabsBottomSheet(
         ClosedTabsListPanel(
             visible = showClosedTabsList,
             sortedClosedTabs = sortedClosedTabs,
-            maxHeight = maxHeight,
+            maxHeight = usableHeight,
             panelBgColor = panelBgColor,
             panelBorderColor = panelBorderColor,
             onClearClosedTabs = onClearClosedTabs,

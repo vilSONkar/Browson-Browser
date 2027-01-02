@@ -20,12 +20,12 @@ val NinetyFivePercentWhite = Color(0xFFF4F6FA)
 val EightyPercentWhite = NinetyFivePercentWhite
 
 // Dark palette (Crisp flat charcoal-slate for fast contrast & low glare)
-val DarkBackground = Color(0xFF0D1017)
-val DarkSurface = Color(0xFF151A24)
-val DarkSurfaceVariant = Color(0xFF1E2533)
+val DarkBackground = Color(0xFF0A0D12)
+val DarkSurface = Color(0xFF11151D)
+val DarkSurfaceVariant = Color(0xFF181E29)
 val DarkOnSurface = Color(0xFFF1F5F9)
 val DarkOnSurfaceVariant = Color(0xFF9CA3B5)
-val DarkOutline = Color(0xFF252D3D)
+val DarkOutline = Color(0xFF1E2431)
 
 // Light palette (Ultra-clean crisp white & slate canvas)
 val LightBackground = Color(0xFFF7F9FC)
@@ -47,53 +47,53 @@ val AmoledSecondary = Color(0xFF00E676)
 
 // Component-specific theme colors
 val SearchBarBgLight = Color(0xFFFFFFFF)
-val SearchBarBgDark = Color(0xFF151A24)
+val SearchBarBgDark = Color(0xFF11151D)
 val SearchBarBgAmoled = Color(0xFF08080A)
 
 val SearchBarOutlineLight = Color(0xFFDDE3EC)
-val SearchBarOutlineDark = Color(0xFF2A3242)
+val SearchBarOutlineDark = Color(0xFF222835)
 val SearchBarOutlineAmoled = Color(0xFF26262C)
 
 val SectionCardBgLight = Color(0xFFFFFFFF)
-val SectionCardBgDark = Color(0xFF151A24)
+val SectionCardBgDark = Color(0xFF11151D)
 val SectionCardBgAmoled = Color(0xFF0A0A0D)
 
 val SectionCardOutlineLight = Color(0xFFE4E9F1)
-val SectionCardOutlineDark = Color(0xFF252D3D)
+val SectionCardOutlineDark = Color(0xFF1E2431)
 val SectionCardOutlineAmoled = Color(0xFF1F1F26)
 
 val SectionIconBgLight = Color(0xFFF1F5F9)
-val SectionIconBgDark = Color(0xFF1F2636)
+val SectionIconBgDark = Color(0xFF191E2B)
 val SectionIconBgAmoled = Color(0xFF16161B)
 
 val SectionIconOutlineLight = Color(0xFFE2E8F0)
-val SectionIconOutlineDark = Color(0xFF2E374B)
+val SectionIconOutlineDark = Color(0xFF252C3C)
 val SectionIconOutlineAmoled = Color(0xFF26262C)
 
 val SpeedDialAddBgLight = Color(0xFFDBEAFE)
-val SpeedDialAddBgDark = Color(0xFF172554)
+val SpeedDialAddBgDark = Color(0xFF121E43)
 val SpeedDialAddBgAmoled = Color(0xFF0F1D3A)
 val SpeedDialAddIconDark = Color(0xFF60A5FA)
 
 val ClearDataRedLight = Color(0xFFDC2626)
 val ClearDataRedDark = Color(0xFFF87171)
 val ClearDataBgLight = Color(0xFFFEE2E2)
-val ClearDataBgDark = Color(0xFF3A1C20)
+val ClearDataBgDark = Color(0xFF2E161A)
 val ClearDataBgAmoled = Color(0xFF2A1014)
 
 val BookmarkAddBgLight = Color(0xFFD1FAE5)
-val BookmarkAddBgDark = Color(0xFF1B2D24)
+val BookmarkAddBgDark = Color(0xFF16241D)
 val BookmarkAddBgAmoled = Color(0xFF082215)
 val BookmarkAddIconDark = Color(0xFF34D399)
 
 val ThemeAutoIconLight = Color(0xFF4F46E5)
 val ThemeAutoIconDark = Color(0xFFA5B4FC)
 val ThemeAutoBgLight = Color(0xFFE0E7FF)
-val ThemeAutoBgDark = Color(0xFF1F2442)
+val ThemeAutoBgDark = Color(0xFF191D35)
 val ThemeAutoBgAmoled = Color(0xFF14162B)
 
 val ThemeMoonIconDark = Color(0xFFC7D2FE)
-val ThemeMoonBgDark = Color(0xFF1E263D)
+val ThemeMoonBgDark = Color(0xFF181E31)
 val ThemeMoonBgAmoled = Color(0xFF141828)
 
 val ThemeSunIconLight = Color(0xFFF59E0B)
@@ -102,7 +102,7 @@ val ThemeSunBgLight = Color(0xFFFEF3C7)
 val SettingsIconLight = Color(0xFF64748B)
 val SettingsIconDark = Color(0xFF9CA3AF)
 val SettingsIconBgLight = Color(0xFFF1F5F9)
-val SettingsIconBgDark = Color(0xFF272B35)
+val SettingsIconBgDark = Color(0xFF1F222A)
 val SettingsIconBgAmoled = Color(0xFF1C1C1F)
 
 data class UiTierPalette(
@@ -148,23 +148,23 @@ val LiteLightPalette = UiTierPalette(
 )
 
 val LiteDarkPalette = UiTierPalette(
-    background = Color(0xFF10161B),
-    surface = Color(0xFF161E26),
-    surfaceVariant = Color(0xFF1F2A35),
-    cardBg = Color(0xFF161E26),
-    cardBorder = Color(0xFF25323E),
-    searchBarBg = Color(0xFF1B242E),
-    searchBarBorder = Color(0xFF2B3A47),
-    iconBg = Color(0xFF1F2B36),
-    iconBorder = Color(0xFF2E3E4C),
-    toolbarBg = Color(0xFF141C23),
-    toolbarBorder = Color(0xFF25323E),
+    background = Color(0xFF0D1216),
+    surface = Color(0xFF12181E),
+    surfaceVariant = Color(0xFF19222A),
+    cardBg = Color(0xFF12181E),
+    cardBorder = Color(0xFF1E2832),
+    searchBarBg = Color(0xFF161D25),
+    searchBarBorder = Color(0xFF222E39),
+    iconBg = Color(0xFF19222B),
+    iconBorder = Color(0xFF25323D),
+    toolbarBg = Color(0xFF10161C),
+    toolbarBorder = Color(0xFF1E2832),
     primary = Color(0xFF2DD4BF),
     secondary = Color(0xFF38BDF8),
     onSurface = Color(0xFFE8F1F5),
     onSurfaceVariant = Color(0xFF93A8B5),
-    speedDialAddBg = Color(0xFF142E2B),
-    bookmarkAddBg = Color(0xFF142938)
+    speedDialAddBg = Color(0xFF102522),
+    bookmarkAddBg = Color(0xFF10212D)
 )
 
 // 2. BALANCE (Lite ↔ Normal) — Warm Sand & Amber Gold (2 GB+ RAM)
@@ -189,23 +189,23 @@ val LiteBalanceLightPalette = UiTierPalette(
 )
 
 val LiteBalanceDarkPalette = UiTierPalette(
-    background = Color(0xFF17120B),
-    surface = Color(0xFF211A10),
-    surfaceVariant = Color(0xFF2F2517),
-    cardBg = Color(0xFF211A10),
-    cardBorder = Color(0xFF3E301D),
-    searchBarBg = Color(0xFF271F13),
-    searchBarBorder = Color(0xFF473722),
-    iconBg = Color(0xFF2E2416),
-    iconBorder = Color(0xFF4B3A24),
-    toolbarBg = Color(0xFF1C160E),
-    toolbarBorder = Color(0xFF3E301D),
+    background = Color(0xFF120E09),
+    surface = Color(0xFF1A150D),
+    surfaceVariant = Color(0xFF261E12),
+    cardBg = Color(0xFF1A150D),
+    cardBorder = Color(0xFF322617),
+    searchBarBg = Color(0xFF1F190F),
+    searchBarBorder = Color(0xFF392C1B),
+    iconBg = Color(0xFF251D12),
+    iconBorder = Color(0xFF3C2E1D),
+    toolbarBg = Color(0xFF16120B),
+    toolbarBorder = Color(0xFF322617),
     primary = Color(0xFFFBBF24),
     secondary = Color(0xFFF59E0B),
     onSurface = Color(0xFFFCF6EB),
     onSurfaceVariant = Color(0xFFC2B193),
-    speedDialAddBg = Color(0xFF352811),
-    bookmarkAddBg = Color(0xFF2C200D)
+    speedDialAddBg = Color(0xFF2A200E),
+    bookmarkAddBg = Color(0xFF231A0A)
 )
 
 // 3. NORMAL — Modern Pearl-Indigo & Royal Blue (3 GB+ RAM)
@@ -230,23 +230,23 @@ val NormalLightPalette = UiTierPalette(
 )
 
 val NormalDarkPalette = UiTierPalette(
-    background = Color(0xFF0D111A),
-    surface = Color(0xFF141B29),
-    surfaceVariant = Color(0xFF1E273B),
-    cardBg = Color(0xFF141B29),
-    cardBorder = Color(0xFF243047),
-    searchBarBg = Color(0xFF182032),
-    searchBarBorder = Color(0xFF2A3854),
-    iconBg = Color(0xFF1C263B),
-    iconBorder = Color(0xFF2C3B58),
-    toolbarBg = Color(0xFF121825),
-    toolbarBorder = Color(0xFF243047),
+    background = Color(0xFF0A0E15),
+    surface = Color(0xFF101621),
+    surfaceVariant = Color(0xFF181F2F),
+    cardBg = Color(0xFF101621),
+    cardBorder = Color(0xFF1D2639),
+    searchBarBg = Color(0xFF131A28),
+    searchBarBorder = Color(0xFF222D43),
+    iconBg = Color(0xFF161E2F),
+    iconBorder = Color(0xFF232F46),
+    toolbarBg = Color(0xFF0E131E),
+    toolbarBorder = Color(0xFF1D2639),
     primary = Color(0xFF60A5FA),
     secondary = Color(0xFF2DD4BF),
     onSurface = Color(0xFFF1F5F9),
     onSurfaceVariant = Color(0xFF9AA7BC),
-    speedDialAddBg = Color(0xFF182842),
-    bookmarkAddBg = Color(0xFF132E30)
+    speedDialAddBg = Color(0xFF132035),
+    bookmarkAddBg = Color(0xFF0F2526)
 )
 
 // 4. BALANCE (Normal ↔ High) — Fresh Sage Mist & Emerald Green (3 GB+ RAM)
@@ -272,24 +272,24 @@ val HighBalanceLightPalette = UiTierPalette(
 )
 
 val HighBalanceDarkPalette = UiTierPalette(
-    background = Color(0xFF0B1611),
-    backgroundEnd = Color(0xFF102119),
-    surface = Color(0xFF13241C),
-    surfaceVariant = Color(0xFF1C3328),
-    cardBg = Color(0xFF13241C),
-    cardBorder = Color(0xFF264536),
-    searchBarBg = Color(0xFF182C23),
-    searchBarBorder = Color(0xFF2D5040),
-    iconBg = Color(0xFF1C3529),
-    iconBorder = Color(0xFF315644),
-    toolbarBg = Color(0xFF14271E),
-    toolbarBorder = Color(0xFF2A4A3B),
+    background = Color(0xFF09120E),
+    backgroundEnd = Color(0xFF0D1A14),
+    surface = Color(0xFF0F1D16),
+    surfaceVariant = Color(0xFF162920),
+    cardBg = Color(0xFF0F1D16),
+    cardBorder = Color(0xFF1E372B),
+    searchBarBg = Color(0xFF13231C),
+    searchBarBorder = Color(0xFF244033),
+    iconBg = Color(0xFF162A21),
+    iconBorder = Color(0xFF274536),
+    toolbarBg = Color(0xFF101F18),
+    toolbarBorder = Color(0xFF223B2F),
     primary = Color(0xFF34D399),
     secondary = Color(0xFF4ADE80),
     onSurface = Color(0xFFECFDF5),
     onSurfaceVariant = Color(0xFF91B8A5),
-    speedDialAddBg = Color(0xFF143A2A),
-    bookmarkAddBg = Color(0xFF153624)
+    speedDialAddBg = Color(0xFF102E22),
+    bookmarkAddBg = Color(0xFF112B1D)
 )
 
 // 5. HIGH — Warm Rose-Ivory / Velvet Espresso & Crimson Red (Flagship)
@@ -315,24 +315,24 @@ val HighLightPalette = UiTierPalette(
 )
 
 val HighDarkPalette = UiTierPalette(
-    background = Color(0xFF160B0B),
-    backgroundEnd = Color(0xFF221111),
-    surface = Color(0xFF241313),
-    surfaceVariant = Color(0xFF331B1B),
-    cardBg = Color(0xFF241313),
-    cardBorder = Color(0xFF472828),
-    searchBarBg = Color(0xFF2C1717),
-    searchBarBorder = Color(0xFF542F2F),
-    iconBg = Color(0xFF371C1C),
-    iconBorder = Color(0xFF593131),
-    toolbarBg = Color(0xFF281515),
-    toolbarBorder = Color(0xFF522E2E),
+    background = Color(0xFF120909),
+    backgroundEnd = Color(0xFF1B0E0E),
+    surface = Color(0xFF1D0F0F),
+    surfaceVariant = Color(0xFF291616),
+    cardBg = Color(0xFF1D0F0F),
+    cardBorder = Color(0xFF392020),
+    searchBarBg = Color(0xFF231212),
+    searchBarBorder = Color(0xFF432626),
+    iconBg = Color(0xFF2C1616),
+    iconBorder = Color(0xFF472727),
+    toolbarBg = Color(0xFF201111),
+    toolbarBorder = Color(0xFF422525),
     primary = Color(0xFFF87171),
     secondary = Color(0xFFEF4444),
     onSurface = Color(0xFFFEF2F2),
     onSurfaceVariant = Color(0xFFC9A0A0),
-    speedDialAddBg = Color(0xFF421818),
-    bookmarkAddBg = Color(0xFF361414)
+    speedDialAddBg = Color(0xFF351313),
+    bookmarkAddBg = Color(0xFF2B1010)
 )
 
 data class UiGradientPreset(
@@ -351,140 +351,140 @@ val UiGradientPresets = listOf(
         name = "Coral",
         colors = listOf(Color(0xFFFF6E8A), Color(0xFFFFC09F)),
         lightColors = listOf(Color(0xFFFFE0E6), Color(0xFFFFECE0), Color(0xFFFFF3EB)),
-        darkColors = listOf(Color(0xFF36111B), Color(0xFF331E12), Color(0xFF261015))
+        darkColors = listOf(Color(0xFF602535), Color(0xFF5C3A27), Color(0xFF47242C))
     ),
     UiGradientPreset(
         id = "ocean_breeze",
         name = "Cobalt",
         colors = listOf(Color(0xFF0039CB), Color(0xFF2979FF)),
         lightColors = listOf(Color(0xFFD9E6FF), Color(0xFFDDEEFF), Color(0xFFE8F0FF)),
-        darkColors = listOf(Color(0xFF091538), Color(0xFF0E2240), Color(0xFF08122E))
+        darkColors = listOf(Color(0xFF182C64), Color(0xFF204070), Color(0xFF172754))
     ),
     UiGradientPreset(
         id = "aurora_sky",
         name = "Cyan",
         colors = listOf(Color(0xFF00E5FF), Color(0xFF84FFFF)),
         lightColors = listOf(Color(0xFFCCF9FF), Color(0xFFDEFCFF), Color(0xFFE8FDFF)),
-        darkColors = listOf(Color(0xFF062B30), Color(0xFF08343A), Color(0xFF052226))
+        darkColors = listOf(Color(0xFF144F57), Color(0xFF14535C), Color(0xFF124047))
     ),
     UiGradientPreset(
         id = "cosmic_violet",
         name = "Violet",
         colors = listOf(Color(0xFF5E00FF), Color(0xFF8C52FF)),
         lightColors = listOf(Color(0xFFECE0FF), Color(0xFFF2EAFF), Color(0xFFE7D9FF)),
-        darkColors = listOf(Color(0xFF220A3D), Color(0xFF2A1242), Color(0xFF1A0730))
+        darkColors = listOf(Color(0xFF401A6C), Color(0xFF4D2774), Color(0xFF341557))
     ),
     UiGradientPreset(
         id = "emerald_mint",
         name = "Emerald",
         colors = listOf(Color(0xFF007A3D), Color(0xFF00C853)),
         lightColors = listOf(Color(0xFFCEF5DF), Color(0xFFDAF7E6), Color(0xFFE3FAED)),
-        darkColors = listOf(Color(0xFF072B1A), Color(0xFF0B331F), Color(0xFF052113))
+        darkColors = listOf(Color(0xFF154F34), Color(0xFF185436), Color(0xFF123F28))
     ),
     UiGradientPreset(
         id = "midnight_neon",
         name = "Teal",
         colors = listOf(Color(0xFF003D44), Color(0xFF006970)),
         lightColors = listOf(Color(0xFFCEE4E6), Color(0xFFD9ECEE), Color(0xFFE6F3F5)),
-        darkColors = listOf(Color(0xFF061E21), Color(0xFF09292E), Color(0xFF05171A))
+        darkColors = listOf(Color(0xFF143A3F), Color(0xFF184C54), Color(0xFF122F34))
     ),
     UiGradientPreset(
         id = "amber_sunrise",
         name = "Gold",
         colors = listOf(Color(0xFFFFE600), Color(0xFFFFF59D)),
         lightColors = listOf(Color(0xFFFFF7C2), Color(0xFFFFFADB), Color(0xFFFFF5B8)),
-        darkColors = listOf(Color(0xFF332B06), Color(0xFF38300A), Color(0xFF262004))
+        darkColors = listOf(Color(0xFF574B11), Color(0xFF564B16), Color(0xFF473D10))
     ),
     UiGradientPreset(
         id = "rose_quartz",
         name = "Rose",
         colors = listOf(Color(0xFFFF80AB), Color(0xFFF8BBD0)),
         lightColors = listOf(Color(0xFFFFD8EB), Color(0xFFFFE3F0), Color(0xFFFFEDF5)),
-        darkColors = listOf(Color(0xFF360A21), Color(0xFF3B1028), Color(0xFF290719))
+        darkColors = listOf(Color(0xFF601A3F), Color(0xFF68244A), Color(0xFF4C1532))
     ),
     UiGradientPreset(
         id = "cyberpunk_blaze",
         name = "Crimson",
         colors = listOf(Color(0xFFD50000), Color(0xFFFF1744)),
         lightColors = listOf(Color(0xFFFFD6D6), Color(0xFFFFE0E4), Color(0xFFFFEBEE)),
-        darkColors = listOf(Color(0xFF330808), Color(0xFF380B10), Color(0xFF260505))
+        darkColors = listOf(Color(0xFF5C1717), Color(0xFF641C24), Color(0xFF471212))
     ),
     UiGradientPreset(
         id = "slate_mystic",
         name = "Slate",
         colors = listOf(Color(0xFF607D8B), Color(0xFFB0BEC5)),
         lightColors = listOf(Color(0xFFDCE2E6), Color(0xFFE4E9EC), Color(0xFFEEF1F3)),
-        darkColors = listOf(Color(0xFF141A1D), Color(0xFF1B2327), Color(0xFF0F1417))
+        darkColors = listOf(Color(0xFF2A3438), Color(0xFF354248), Color(0xFF222A2F))
     ),
     UiGradientPreset(
         id = "tangerine_pop",
         name = "Orange",
         colors = listOf(Color(0xFFFF5500), Color(0xFFFF9100)),
         lightColors = listOf(Color(0xFFFFE5CC), Color(0xFFFFEFDC), Color(0xFFFFF4E5)),
-        darkColors = listOf(Color(0xFF361C06), Color(0xFF3B220A), Color(0xFF291404))
+        darkColors = listOf(Color(0xFF603714), Color(0xFF68401A), Color(0xFF4C2A10))
     ),
     UiGradientPreset(
         id = "lime_spark",
         name = "Lime",
         colors = listOf(Color(0xFF64DD17), Color(0xFFB2FF59)),
         lightColors = listOf(Color(0xFFE6FCC8), Color(0xFFEEFFD6), Color(0xFFF3FFE0)),
-        darkColors = listOf(Color(0xFF1B3008), Color(0xFF22380B), Color(0xFF142405))
+        darkColors = listOf(Color(0xFF325214), Color(0xFF365417), Color(0xFF2A4412))
     ),
     UiGradientPreset(
         id = "magenta_pulse",
         name = "Magenta",
         colors = listOf(Color(0xFFFF0099), Color(0xFFFF40C6)),
         lightColors = listOf(Color(0xFFF5D9FF), Color(0xFFFDE0F3), Color(0xFFFFF0FA)),
-        darkColors = listOf(Color(0xFF330521), Color(0xFF3B0D2E), Color(0xFF260419))
+        darkColors = listOf(Color(0xFF5C123F), Color(0xFF681F54), Color(0xFF471032))
     ),
     UiGradientPreset(
         id = "bronze_desert",
         name = "Sand",
         colors = listOf(Color(0xFFB89365), Color(0xFFE2C9A2)),
         lightColors = listOf(Color(0xFFF0E5D5), Color(0xFFF5ECDF), Color(0xFFFAF4EB)),
-        darkColors = listOf(Color(0xFF291F12), Color(0xFF332717), Color(0xFF1F170D))
+        darkColors = listOf(Color(0xFF4C3C27), Color(0xFF5C482F), Color(0xFF3C2F1F))
     ),
     UiGradientPreset(
         id = "olive_canopy",
         name = "Olive",
         colors = listOf(Color(0xFF6B7A14), Color(0xFFA4B837)),
         lightColors = listOf(Color(0xFFEBF0CC), Color(0xFFF1F5DA), Color(0xFFF5F8E3)),
-        darkColors = listOf(Color(0xFF1D2207), Color(0xFF262C0A), Color(0xFF151904))
+        darkColors = listOf(Color(0xFF384015), Color(0xFF434C18), Color(0xFF2C3210))
     ),
     UiGradientPreset(
         id = "copper_espresso",
         name = "Cocoa",
         colors = listOf(Color(0xFF4A210B), Color(0xFF7A3B18)),
         lightColors = listOf(Color(0xFFE8DCD4), Color(0xFFEFE4DC), Color(0xFFF5ECE6)),
-        darkColors = listOf(Color(0xFF1F1008), Color(0xFF29160B), Color(0xFF170B05))
+        darkColors = listOf(Color(0xFF3C2417), Color(0xFF4C2D1C), Color(0xFF2F1C12))
     ),
     UiGradientPreset(
         id = "berry_wine",
         name = "Wine",
         colors = listOf(Color(0xFF5C0029), Color(0xFF9B0047)),
         lightColors = listOf(Color(0xFFF2D3DF), Color(0xFFF7DFE8), Color(0xFFFAEAF0)),
-        darkColors = listOf(Color(0xFF290612), Color(0xFF330A1A), Color(0xFF1F040E))
+        darkColors = listOf(Color(0xFF4C1427), Color(0xFF5C1A34), Color(0xFF3C1020))
     ),
     UiGradientPreset(
         id = "steel_nordic",
         name = "Sky",
         colors = listOf(Color(0xFF64B5F6), Color(0xFFBBDEFB)),
         lightColors = listOf(Color(0xFFDAEFFF), Color(0xFFE6F4FF), Color(0xFFF0F8FF)),
-        darkColors = listOf(Color(0xFF0E2336), Color(0xFF142E47), Color(0xFF0A1B29))
+        darkColors = listOf(Color(0xFF204260), Color(0xFF264D72), Color(0xFF1A354C))
     ),
     UiGradientPreset(
         id = "mint_glacier",
         name = "Mint",
         colors = listOf(Color(0xFF1DE9B6), Color(0xFFA7FFEB)),
         lightColors = listOf(Color(0xFFCFFCF0), Color(0xFFDDFDF4), Color(0xFFEAFFF9)),
-        darkColors = listOf(Color(0xFF073026), Color(0xFF0A382C), Color(0xFF05241C))
+        darkColors = listOf(Color(0xFF135243), Color(0xFF165443), Color(0xFF124437))
     ),
     UiGradientPreset(
         id = "charcoal_pearl",
         name = "Indigo",
         colors = listOf(Color(0xFF1A1038), Color(0xFF3D2B7A)),
         lightColors = listOf(Color(0xFFE2DDF0), Color(0xFFEBE7F5), Color(0xFFF2F0F8)),
-        darkColors = listOf(Color(0xFF110B26), Color(0xFF181033), Color(0xFF0C081C))
+        darkColors = listOf(Color(0xFF251C47), Color(0xFF30245C), Color(0xFF1D1737))
     )
 )
 

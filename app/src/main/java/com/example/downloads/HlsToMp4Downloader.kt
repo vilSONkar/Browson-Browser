@@ -2373,11 +2373,18 @@ class HlsToMp4Downloader(
         }
 
         private fun formatRenditionLabel(rendition: HlsMediaRendition): String {
-            val raw = rendition.name?.takeIf { it.isNotBlank() }
-                ?: rendition.language?.takeIf { it.isNotBlank() }
-                ?: rendition.assocLanguage
-            return PageMediaSniffer.normalizeAudioLanguage(raw)
-                ?: DashToMp4Downloader.formatStreamLanguageLabel(raw)
+            return PageMediaSniffer.normalizeAudioLanguage(rendition.language)
+                ?: PageMediaSniffer.normalizeAudioLanguage(rendition.assocLanguage)
+                ?: PageMediaSniffer.normalizeAudioLanguage(rendition.name)
+                ?: rendition.name?.trim()?.takeIf { it.isNotBlank() && !PageMediaSniffer.isGenericAudioLabel(it) }
+                ?: rendition.language?.trim()?.takeIf { it.isNotBlank() }?.let {
+                    DashToMp4Downloader.formatStreamLanguageLabel(it)
+                }
+                ?: rendition.assocLanguage?.trim()?.takeIf { it.isNotBlank() }?.let {
+                    DashToMp4Downloader.formatStreamLanguageLabel(it)
+                }
+                ?: rendition.name?.trim()?.takeIf { it.isNotBlank() }
+                ?: "Default"
         }
 
         private fun findPreferredAudioRendition(
@@ -2416,7 +2423,20 @@ class HlsToMp4Downloader(
             if (allAudio.isEmpty()) return emptyList()
             val cleanGroup = groupId?.trim()?.takeIf { it.isNotBlank() }
             val scoped = if (cleanGroup != null) {
-                allAudio.filter { it.groupId == cleanGroup }.ifEmpty { allAudio }
+                val matched = allAudio.filter { it.groupId.equals(cleanGroup, ignoreCase = true) }
+                val matchedNamedCount = matched.map { formatRenditionLabel(it) }
+                    .filterNot { PageMediaSniffer.isGenericAudioLabel(it) }
+                    .distinctBy { it.lowercase(Locale.US) }
+                    .size
+                val allNamedCount = allAudio.map { formatRenditionLabel(it) }
+                    .filterNot { PageMediaSniffer.isGenericAudioLabel(it) }
+                    .distinctBy { it.lowercase(Locale.US) }
+                    .size
+                when {
+                    matched.isEmpty() -> allAudio
+                    matchedNamedCount == 0 && allNamedCount > 0 -> allAudio
+                    else -> matched
+                }
             } else {
                 allAudio
             }

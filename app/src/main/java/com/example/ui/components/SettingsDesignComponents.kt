@@ -38,6 +38,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ui.theme.LocalAppTheme
+import com.example.ui.theme.browsonBackdropBlur
+import com.example.ui.theme.frostedSurface
 
 @Composable
 fun SettingsIconBadge(
@@ -99,60 +101,72 @@ fun SettingsMenuCard(
             )
             .testTag(testTag),
         shape = cardShape,
-        colors = CardDefaults.cardColors(containerColor = appTheme.cardBg),
+        colors = CardDefaults.cardColors(
+            containerColor = if (appTheme.allowBlur) Color.Transparent else appTheme.cardBg
+        ),
         border = BorderStroke(appTheme.cardBorderWidthDp, appTheme.cardBorder),
         elevation = CardDefaults.cardElevation(defaultElevation = cardElevation)
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 66.dp)
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            SettingsIconBadge(
-                icon = icon,
-                tint = iconTint,
-                size = 40.dp,
-                iconSize = 20.dp,
-                cornerRadius = 12.dp
-            )
-            Spacer(modifier = Modifier.width(14.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = title,
-                    fontSize = if (appTheme.isMaterialDesignUi) 15.5.sp else 15.sp,
-                    fontWeight = if (appTheme.isMaterialDesignUi) FontWeight.Bold else FontWeight.SemiBold,
-                    color = appTheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Spacer(modifier = Modifier.height(2.dp))
-                Text(
-                    text = subtitle,
-                    fontSize = 12.sp,
-                    color = appTheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+        Box(modifier = Modifier.fillMaxWidth()) {
+            if (appTheme.allowBlur) {
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .browsonBackdropBlur(enabled = true, radius = 14.dp)
+                        .background(appTheme.cardBg.frostedSurface(enabled = true, alphaFactor = 0.90f))
                 )
             }
-            if (!trailingValue.isNullOrBlank()) {
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = trailingValue,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = appTheme.onSurfaceVariant,
-                    maxLines = 1
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 66.dp)
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                SettingsIconBadge(
+                    icon = icon,
+                    tint = iconTint,
+                    size = 40.dp,
+                    iconSize = 20.dp,
+                    cornerRadius = 12.dp
+                )
+                Spacer(modifier = Modifier.width(14.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = title,
+                        fontSize = if (appTheme.isMaterialDesignUi) 15.5.sp else 15.sp,
+                        fontWeight = if (appTheme.isMaterialDesignUi) FontWeight.Bold else FontWeight.SemiBold,
+                        color = appTheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = subtitle,
+                        fontSize = 12.sp,
+                        color = appTheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                if (!trailingValue.isNullOrBlank()) {
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = trailingValue,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = appTheme.onSurfaceVariant,
+                        maxLines = 1
+                    )
+                }
+                Spacer(modifier = Modifier.width(4.dp))
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    contentDescription = "Open $title",
+                    tint = appTheme.onSurfaceVariant.copy(alpha = 0.7f),
+                    modifier = Modifier.size(20.dp)
                 )
             }
-            Spacer(modifier = Modifier.width(4.dp))
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = "Open $title",
-                tint = appTheme.onSurfaceVariant.copy(alpha = 0.7f),
-                modifier = Modifier.size(20.dp)
-            )
         }
     }
 }
@@ -174,56 +188,62 @@ fun SettingsOptionCard(
         modifier = modifier.fillMaxWidth(),
         shape = cardShape,
         colors = CardDefaults.cardColors(
-            containerColor = if (appTheme.allowBlur) {
-                appTheme.cardBg.copy(alpha = 0.88f)
-            } else {
-                appTheme.cardBg
-            }
+            containerColor = if (appTheme.allowBlur) Color.Transparent else appTheme.cardBg
         ),
         border = BorderStroke(appTheme.cardBorderWidthDp, appTheme.cardBorder),
         elevation = CardDefaults.cardElevation(defaultElevation = cardElevation)
     ) {
-        Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
-            if (!title.isNullOrBlank()) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    if (icon != null) {
-                        SettingsIconBadge(
-                            icon = icon,
-                            tint = iconTint,
-                            size = 32.dp,
-                            iconSize = 17.dp,
-                            cornerRadius = 10.dp
-                        )
-                        Spacer(modifier = Modifier.width(10.dp))
-                    }
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = title,
-                            fontSize = if (appTheme.isMaterialDesignUi) 14.5.sp else 14.sp,
-                            fontWeight = if (appTheme.isMaterialDesignUi) FontWeight.Bold else FontWeight.SemiBold,
-                            color = appTheme.onSurface
-                        )
-                        if (!subtitle.isNullOrBlank()) {
-                            Text(
-                                text = subtitle,
-                                fontSize = 11.sp,
-                                color = appTheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
+        Box(modifier = Modifier.fillMaxWidth()) {
+            if (appTheme.allowBlur) {
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .browsonBackdropBlur(enabled = true, radius = 14.dp)
+                        .background(appTheme.cardBg.frostedSurface(enabled = true, alphaFactor = 0.90f))
+                )
+            }
+            Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
+                if (!title.isNullOrBlank()) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        if (icon != null) {
+                            SettingsIconBadge(
+                                icon = icon,
+                                tint = iconTint,
+                                size = 32.dp,
+                                iconSize = 17.dp,
+                                cornerRadius = 10.dp
                             )
+                            Spacer(modifier = Modifier.width(10.dp))
+                        }
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = title,
+                                fontSize = if (appTheme.isMaterialDesignUi) 14.5.sp else 14.sp,
+                                fontWeight = if (appTheme.isMaterialDesignUi) FontWeight.Bold else FontWeight.SemiBold,
+                                color = appTheme.onSurface
+                            )
+                            if (!subtitle.isNullOrBlank()) {
+                                Text(
+                                    text = subtitle,
+                                    fontSize = 11.sp,
+                                    color = appTheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+                        if (trailingContent != null) {
+                            Spacer(modifier = Modifier.width(10.dp))
+                            trailingContent()
                         }
                     }
-                    if (trailingContent != null) {
-                        Spacer(modifier = Modifier.width(10.dp))
-                        trailingContent()
-                    }
+                    Spacer(modifier = Modifier.height(10.dp))
                 }
-                Spacer(modifier = Modifier.height(10.dp))
+                content()
             }
-            content()
         }
     }
 }

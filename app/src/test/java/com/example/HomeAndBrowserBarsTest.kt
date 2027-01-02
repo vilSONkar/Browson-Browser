@@ -738,6 +738,7 @@ class HomeAndBrowserBarsTest {
     }
 
     @Test
+    @Config(qualifiers = "w360dp-h780dp-xxhdpi")
     fun `home screen displays exactly 8 speed dial rows cleanly in portrait viewport`() {
         val fiftyDials = (1..50).map { idx ->
             SpeedDialItem(id = "sd$idx", title = "Site $idx", url = "https://site$idx.example")
